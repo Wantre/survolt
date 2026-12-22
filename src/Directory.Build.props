@@ -1,0 +1,8 @@
+<Project>
+  <PropertyGroup>
+    <!-- Aucun chemin du PC qui compile ne se retrouve dans les fichiers produits -->
+    <PathMap>$(MSBuildThisFileDirectory)=/survolt/</PathMap>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+  </PropertyGroup>
+</Project>

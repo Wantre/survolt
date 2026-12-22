@@ -1,0 +1,20 @@
+name: Vérification
+on:
+  push:
+    branches: [main]
+    paths: ['src/**', '.github/workflows/verification.yml']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  compiler:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - run: dotnet build src/Survolt.App -c Release -nologo
+      # Les autres tests ont besoin d'un vrai PC : capteurs, jeux, carte graphique
+      - run: dotnet run --project src/Survolt.Tests -c Release -- --logique

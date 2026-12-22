@@ -1,0 +1,6 @@
+* text=auto
+*.bat text eol=crlf
+*.webp binary
+*.woff2 binary
+*.mp4 binary
+*.ps binary

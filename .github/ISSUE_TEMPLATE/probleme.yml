@@ -1,0 +1,21 @@
+name: Un problème / A problem
+description: Quelque chose ne marche pas ou s'affiche mal. Something is broken or looks wrong.
+labels: [bug]
+body:
+  - type: textarea
+    attributes:
+      label: Que s'est-il passé ? What happened?
+      description: Ce que tu as fait, ce que tu as vu, ce que tu attendais. What you did, saw and expected.
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Ton PC / Your PC
+      description: Processeur, carte graphique, version de Windows. Processor, graphics card, Windows version.
+      placeholder: Ryzen 5 5600, Radeon RX 6700, Windows 11
+    validations:
+      required: true
+  - type: input
+    attributes:
+      label: Version de Survolt / Survolt version
+      description: Visible en haut des Réglages. Shown at the top of the Réglages screen.

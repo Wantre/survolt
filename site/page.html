@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="{{langue}}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>[[Survolt, le pilote qui libère la puissance de ton PC||Survolt, the autopilot that frees up your PC]]</title>
+<meta name="description" content="[[Logiciel Windows gratuit et portable. Un pilote automatique donne la priorité à ce que tu fais, dans les jeux comme sur le bureau, et mesure le vrai gain. Code ouvert.||Free, portable Windows app. An autopilot gives priority to what you are doing, in games and on the desktop, and measures the real gain. Open source.]]">
+<link rel="canonical" href="https://wantre.github.io/survolt/[[||en/]]">
+<link rel="alternate" hreflang="fr" href="https://wantre.github.io/survolt/">
+<link rel="alternate" hreflang="en" href="https://wantre.github.io/survolt/en/">
+<link rel="alternate" hreflang="x-default" href="https://wantre.github.io/survolt/">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Survolt">
+<meta property="og:description" content="[[Le pilote automatique qui libère la puissance de ton PC, et mesure ce qu'il change. Gratuit, portable, code ouvert.||The autopilot that frees up your PC, and measures what it changes. Free, portable, open source.]]">
+<meta property="og:image" content="https://wantre.github.io/survolt/images/partage.jpg">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:url" content="https://wantre.github.io/survolt/[[||en/]]">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#04060a">
+<link rel="icon" href="{{racine}}images/icone.svg" type="image/svg+xml">
+<link rel="icon" href="{{racine}}images/icone-48.png" sizes="48x48" type="image/png">
+<link rel="preload" href="{{racine}}polices/SurvoltBloc.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="{{racine}}polices/SurvoltTrait.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{{racine}}style.css">
+<script>document.documentElement.classList.add('js')</script>
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"SoftwareApplication","name":"Survolt","operatingSystem":"Windows 10, Windows 11","applicationCategory":"UtilitiesApplication","softwareVersion":"{{version}}","offers":{"@type":"Offer","price":"0","priceCurrency":"EUR"},"downloadUrl":"https://github.com/Wantre/survolt/releases/latest/download/Survolt.exe","url":"https://wantre.github.io/survolt/","license":"https://opensource.org/license/mit"}</script>
+</head>
+<body>
+<a class="evite" href="#contenu">[[Aller au contenu||Skip to content]]</a>
+<canvas id="scene" data-carte="{{racine}}images/planete-" aria-hidden="true"></canvas>
+<svg id="anneaux" aria-hidden="true"></svg>
+<svg id="etoile" viewBox="-50 -50 100 100" aria-hidden="true"><path d="M0-48 4.6-4.6 48 0 4.6 4.6 0 48-4.6 4.6-48 0-4.6-4.6Z"/></svg>
+
+<header class="barre">
+  <a class="marque" href="#accueil" aria-label="[[Survolt, haut de la page||Survolt, top of page]]"><svg viewBox="0 0 100 100"><path fill="#e8f0f7" d="M26 8H92V24L58 46.5H8V26Z"/><path class="bas" d="M74 92H8V76L42 53.5H92V74Z"/></svg></a>
+  <nav aria-label="[[Parties de la page||Page sections]]">
+    <div class="boite"><span>[[Voir||See]]</span><a href="#pilote">[[Le pilote||The autopilot]]</a><a href="#ecrans">[[Les écrans||The screens]]</a></div>
+    <div class="boite"><span>[[Vérifier||Check]]</span><a href="#gains">[[Les gains||The gains]]</a><a href="#confiance">[[Ce qu'il refuse||What it refuses]]</a></div>
+    <div class="boite"><span>[[Obtenir||Get]]</span><a href="#installer">[[Installer||Install]]</a><a href="#questions">[[Questions||Questions]]</a></div>
+  </nav>
+  <div class="outils"><a href="https://github.com/Wantre/survolt">[[Code source||Source code]]</a><a href="[[en/||../]]" hreflang="[[en||fr]]" lang="[[en||fr]]">[[English||Français]]</a></div>
+</header>
+
+<main id="contenu">
+
+<section id="accueil" data-pose="accueil">
+  <div class="gauche">
+    <h1 class="titre geant" data-assemble>Survolt</h1>
+    <p class="phrase">[[Ton PC donne tout à ce que tu fais maintenant. Et chaque gain est mesuré, pas promis.||Your PC gives everything to what you are doing right now. And every gain is measured, not promised.]]</p>
+    <div class="actions"><a class="dalle" href="https://github.com/Wantre/survolt/releases/latest/download/Survolt.exe">[[Télécharger pour Windows||Download for Windows]]</a><a class="contour" href="#ecrans">[[Visiter l'appli||Tour the app]]</a></div>
+    <p class="repere">[[Gratuit, sans installation, code ouvert. Un seul fichier de {{mo}} Mo pour Windows 10 et 11.||Free, no installer, open source. A single {{mo}} MB file for Windows 10 and 11. The app itself is in French for now.]]</p>
+  </div>
+  <p class="lecture" hidden>[[Lu par ton navigateur, affiché ici, envoyé nulle part.||Read by your browser, shown here, sent nowhere.]]</p>
+</section>
+
+<section id="pilote" data-pose="accueil">
+  <div class="gauche">
+    <h2 class="petit-titre">[[Il regarde ce que tu fais, chaque seconde||It watches what you do, every second]]</h2>
+    <p class="titre geant" id="etat" aria-live="polite">[[Fluide||Smooth]]</p>
+    <p class="phrase" id="etat-phrase">[[Tu navigues. Rien ne gêne ton navigateur.||You are browsing. Nothing gets in your browser's way.]]</p>
+    <div class="choix" role="group" aria-label="[[Situation à essayer||Situation to try]]">
+      <button type="button" data-etat="accueil" aria-pressed="true">[[Tu navigues||You browse]]</button><button type="button" data-etat="jeu" aria-pressed="false">[[Tu joues||You play]]</button><button type="button" data-etat="charge" aria-pressed="false">[[Le PC sature||The PC chokes]]</button><button type="button" data-etat="repos" aria-pressed="false">[[Tu t'absentes||You step away]]</button>
+    </div>
+    <ul class="filets" id="etat-actions"></ul>
+  </div>
+  <script type="application/json" id="etats">{
+    "accueil": {"mot": "[[Fluide||Smooth]]", "phrase": "[[Tu navigues. Rien ne gêne ton navigateur.||You are browsing. Nothing gets in your browser's way.]]", "v": [23, 31, 42, 6], "l": ["[[Ton plan d'alimentation habituel reste en place.||Your usual power plan stays in place.]]", "[[Les programmes de fond sont surveillés, pas touchés.||Background programs are watched, not touched.]]", "[[Si l'un d'eux abuse, il passera derrière.||If one of them hogs the PC, it goes to the back.]]"]},
+    "jeu": {"mot": "[[En jeu||In game]]", "phrase": "[[Le jeu passe devant, le reste s'écarte.||The game goes first, everything else steps aside.]]", "v": [58, 97, 61, 14], "l": ["[[La pleine puissance s'active à l'ouverture du jeu, puis ton plan habituel revient.||Full power turns on when the game opens, then your usual plan comes back.]]", "[[Les programmes actifs derrière passent en mode discret, sur leur propre partie du processeur s'il en a une.||Active background programs go quiet, on their own part of the processor if it has one.]]", "[[Si le jeu a un anti-triche connu, Survolt agit seulement autour de lui.||If the game has a known anti-cheat, Survolt only acts around it.]]"]},
+    "charge": {"mot": "[[Chargé||Loaded]]", "phrase": "[[Le programme de fond qui abuse est freiné.||The background program hogging the PC is held back.]]", "v": [92, 44, 71, 38], "l": ["[[Le processeur dépasse 75 % pendant trois secondes : le pilote réagit.||The processor stays above 75% for three seconds: the autopilot reacts.]]", "[[Celui qui en prend trop passe derrière l'appli que tu utilises.||Whatever takes too much goes behind the app you are using.]]", "[[Dès que ça se calme, il retrouve sa place.||As soon as things settle, it gets its place back.]]"]},
+    "repos": {"mot": "[[Repos||Resting]]", "phrase": "[[Tu n'es pas devant le PC, il se repose.||You are not at the PC, so it rests.]]", "v": [4, 2, 38, 1], "l": ["[[Cinq minutes sans clavier ni souris, et rien de lourd en cours.||Five minutes without keyboard or mouse, and nothing heavy running.]]", "[[Le PC passe sur un plan économe.||The PC switches to a low power plan.]]", "[[Tu reviens : ton plan habituel aussi.||You come back, and so does your usual plan.]]"]}
+  }</script>
+  <p class="lecture">[[Valeurs d'exemple.||Example values.]]</p>
+</section>
+
+<section id="ecrans" aria-label="[[Les écrans de Survolt||Survolt's screens]]">
+  <div class="scene-ecrans">
+    <svg class="arc" aria-hidden="true"></svg>
+    <div class="menu-arc" role="group" aria-label="[[Choisir un écran||Choose a screen]]"></div>
+    <div class="ecrans" tabindex="-1">
+      <article data-pose="film" data-nom="[[Le film||The film]]">
+        <h2 class="titre">[[Une seule scène||One single scene]]</h2><p class="phrase">[[Changer de menu déplace la caméra autour de la même planète. Ici aussi, quand tu fais défiler.||Changing menus moves the camera around the same planet. It does here too, as you scroll.]]</p>
+        <div class="cadre"><video muted loop playsinline preload="none" poster="{{racine}}images/accueil-1720.webp" width="1280" height="810" aria-label="[[Film du lancement de Survolt et du passage d'un écran à l'autre||Film of Survolt launching and moving between screens]]"><source src="{{racine}}images/film.mp4" type="video/mp4"></video><button type="button" class="lecteur" aria-label="[[Mettre le film en pause||Pause the film]]" data-lire="[[Lire le film||Play the film]]" data-pause="[[Mettre le film en pause||Pause the film]]"></button></div>
+        <ul><li>[[Trois secondes de lancement, pendant que le moteur se charge.||A three second launch, while the engine loads.]]</li><li>[[La scène se fige dès que tu passes à autre chose.||The scene freezes as soon as you switch away.]]</li><li>[[Les programmes et les jeux montrés ici sont inventés.||The programs and games shown here are made up.]]</li></ul>
+      </article>
+      <article data-pose="v_accueil" data-nom="[[Accueil||Home]]">
+        <h2 class="titre">[[Accueil||Home]]</h2><p class="phrase">[[L'état de ton PC en un mot, et la lumière qui change avec lui.||The state of your PC in one word, and light that changes with it.]]</p>
+        <div class="cadre"><img src="{{racine}}images/accueil-1720.webp" srcset="{{racine}}images/accueil-860.webp 860w, {{racine}}images/accueil-1720.webp 1720w" sizes="(max-width: 900px) 88vw, 1000px" width="1720" height="1088" loading="lazy" alt="[[Écran Accueil : le mot Fluide, quatre jauges autour de la planète, trois points à régler et le journal du pilote.||Home screen: the word Fluide, four gauges around the planet, three things to fix and the autopilot log.]]"></div>
+        <ul><li>[[Un bouton applique tous les réglages recommandés.||One button applies every recommended setting.]]</li><li>[[Les points à régler, avec la solution.||Things to fix, each with its solution.]]</li><li>[[Le journal de tout ce que fait le pilote.||A log of everything the autopilot does.]]</li></ul>
+      </article>
+      <article data-pose="v_jeux" data-nom="[[Jeux||Games]]">
+        <h2 class="titre">[[Jeux||Games]]</h2><p class="phrase">[[Tes vrais FPS, et ce qui les bloque.||Your real FPS, and what is holding them back.]]</p>
+        <div class="cadre"><img src="{{racine}}images/jeux-1720.webp" srcset="{{racine}}images/jeux-860.webp 860w, {{racine}}images/jeux-1720.webp 1720w" sizes="(max-width: 900px) 88vw, 1000px" width="1720" height="1088" loading="lazy" alt="[[Écran Jeux : fiche d'un jeu inventé à 94 FPS, ses réglages et huit affiches.||Games screen: a made up game at 94 FPS, its settings and eight covers.]]"></div>
+        <ul><li>[[Steam, Epic, GOG, Xbox, Riot, Roblox et Minecraft sont trouvés tout seuls.||Steam, Epic, GOG, Xbox, Riot, Roblox and Minecraft are found on their own.]]</li><li>[[Processeur ou carte graphique : tu sais quoi baisser.||Processor or graphics card: you know what to turn down.]]</li><li>[[« Prouver le gain » compare avec et sans Survolt, en pleine partie.||“Prouver le gain” compares with and without Survolt, mid game.]]</li></ul>
+      </article>
+      <article data-pose="v_optimisations" data-nom="[[Optimisations||Settings]]">
+        <h2 class="titre">[[Optimisations||Settings]]</h2><p class="phrase">[[28 réglages de Windows, expliqués en une phrase chacun.||28 Windows settings, each explained in one sentence.]]</p>
+        <div class="cadre"><img src="{{racine}}images/optimisations-1720.webp" srcset="{{racine}}images/optimisations-860.webp 860w, {{racine}}images/optimisations-1720.webp 1720w" sizes="(max-width: 900px) 88vw, 1000px" width="1720" height="1088" loading="lazy" alt="[[Écran Optimisations : liste de réglages avec leur force, leur effet et un levier.||Settings screen: a list of settings with their strength, effect and a switch.]]"></div>
+        <ul><li>[[Chacun dit ce qu'il apporte et ce qu'il coûte.||Each one says what it brings and what it costs.]]</li><li>[[Deux niveaux : Équilibré ou Maximum.||Two levels: balanced or maximum.]]</li><li>[[Le levier qui active est aussi celui qui annule.||The switch that turns it on also undoes it.]]</li></ul>
+      </article>
+      <article data-pose="v_applications" data-nom="[[Applications||Apps]]">
+        <h2 class="titre">[[Applications||Apps]]</h2><p class="phrase">[[Qui prend ta puissance, en direct.||What is taking your power, live.]]</p>
+        <div class="cadre"><img src="{{racine}}images/applications-1720.webp" srcset="{{racine}}images/applications-860.webp 860w, {{racine}}images/applications-1720.webp 1720w" sizes="(max-width: 900px) 88vw, 1000px" width="1720" height="1088" loading="lazy" alt="[[Écran Applications : programmes classés par usage du processeur, dont un freiné par le pilote.||Apps screen: programs sorted by processor use, one of them held back by the autopilot.]]"></div>
+        <ul><li>[[Processeur, mémoire et carte graphique, programme par programme.||Processor, memory and graphics card, program by program.]]</li><li>[[Tes règles passent avant celles du pilote.||Your rules come before the autopilot's.]]</li><li>[[Coupe ce qui se lance avec Windows, sans rien désinstaller.||Stop what starts with Windows, without uninstalling anything.]]</li></ul>
+      </article>
+      <article data-pose="v_internet" data-nom="Internet">
+        <h2 class="titre">Internet</h2><p class="phrase">[[Des navigateurs plus légers, des pages qui partent plus tôt.||Lighter browsers, pages that start sooner.]]</p>
+        <div class="cadre"><img src="{{racine}}images/internet-1720.webp" srcset="{{racine}}images/internet-860.webp 860w, {{racine}}images/internet-1720.webp 1720w" sizes="(max-width: 900px) 88vw, 1000px" width="1720" height="1088" loading="lazy" alt="[[Écran Internet : mémoire, processus, cache et extensions de deux navigateurs.||Internet screen: memory, processes, cache and extensions for two browsers.]]"></div>
+        <ul><li>[[Chrome, Edge, Firefox, Brave, Opera, Vivaldi et Comet.||Chrome, Edge, Firefox, Brave, Opera, Vivaldi and Comet.]]</li><li>[[Les DNS classés depuis ta connexion.||DNS servers ranked from your own connection.]]</li><li>[[Où passe le temps quand une page s'ouvre.||Where the time goes when a page opens.]]</li></ul>
+      </article>
+      <article data-pose="v_fichiers" data-nom="[[Fichiers||Files]]">
+        <h2 class="titre">[[Fichiers||Files]]</h2><p class="phrase">[[Les résultats arrivent pendant que tu écris.||Results show up while you type.]]</p>
+        <div class="cadre"><img src="{{racine}}images/fichiers-1720.webp" srcset="{{racine}}images/fichiers-860.webp 860w, {{racine}}images/fichiers-1720.webp 1720w" sizes="(max-width: 900px) 88vw, 1000px" width="1720" height="1088" loading="lazy" alt="[[Écran Fichiers : 74 résultats pour « notepad » en 20,9 millisecondes.||Files screen: 74 results for “notepad” in 20.9 milliseconds.]]"></div>
+        <ul><li>[[Un index maison de tous tes disques, gardé en mémoire.||A home made index of all your drives, kept in memory.]]</li><li>[[Un nettoyage qui montre tout avant de supprimer.||A cleanup that shows everything before deleting.]]</li><li>[[Les 100 plus gros fichiers du disque.||The 100 biggest files on the drive.]]</li></ul>
+      </article>
+      <article data-pose="v_sante" data-nom="[[Santé||Health]]">
+        <h2 class="titre">[[Santé||Health]]</h2><p class="phrase">[[Ce qui ralentit ou abîme ton PC, avec la solution à côté.||What slows or damages your PC, with the fix next to it.]]</p>
+        <div class="cadre"><img src="{{racine}}images/sante-1720.webp" srcset="{{racine}}images/sante-860.webp 860w, {{racine}}images/sante-1720.webp 1720w" sizes="(max-width: 900px) 88vw, 1000px" width="1720" height="1088" loading="lazy" alt="[[Écran Santé : trois points à régler et quatre contrôles réussis.||Health screen: three things to fix and four checks passed.]]"></div>
+        <ul><li>[[Plantages, erreurs de disque, surchauffe, écran mal réglé.||Crashes, drive errors, overheating, a badly set screen.]]</li><li>[[Les optimiseurs qui se marchent dessus.||Optimizers stepping on each other.]]</li><li>[[Six réparations de Windows, prêtes à lancer.||Six Windows repairs, ready to run.]]</li></ul>
+      </article>
+      <article data-pose="v_gains" data-nom="[[Gains||Gains]]">
+        <h2 class="titre">Gains</h2><p class="phrase">[[Uniquement des mesures, même quand elles déçoivent.||Only measurements, even the disappointing ones.]]</p>
+        <div class="cadre"><img src="{{racine}}images/gains-1720.webp" srcset="{{racine}}images/gains-860.webp 860w, {{racine}}images/gains-1720.webp 1720w" sizes="(max-width: 900px) 88vw, 1000px" width="1720" height="1088" loading="lazy" alt="[[Écran Gains : 2,6 fois plus de puissance pour l'appli utilisée quand le PC est surchargé.||Gains screen: 2.6 times more power for the app in use when the PC is overloaded.]]"></div>
+        <ul><li>[[Avant et après, PC surchargé, en jeu.||Before and after, overloaded PC, in game.]]</li><li>[[Si le PC n'est pas dans le même état, il refuse de comparer.||If the PC is not in the same state, it refuses to compare.]]</li><li>[[Chaque mesure est répétée pour écarter le hasard.||Every measurement is repeated to rule out luck.]]</li></ul>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="gains" data-pose="gains">
+  <div class="papier">
+    <h2 class="titre">[[2,6 fois||2.6 times]]</h2>
+    <p class="phrase">[[plus de puissance pour l'appli que tu utilises, quand deux programmes gourmands tournent derrière.||more power for the app you are using, while two hungry programs run behind it.]]</p>
+    <dl>
+      <div><dt>[[Puissance pour ton appli||Power for your app]]</dt><dd class="traits"><i style="--p:38.5%"></i><b style="--p:100%"></b></dd><dd>[[2 295 M/s sans, 5 954 M/s avec||2,295 M/s without, 5,954 M/s with]]</dd></div>
+      <div><dt>[[Retard de réaction||Reaction delay]]</dt><dd class="traits"><i style="--p:100%"></i><b style="--p:49%"></b></dd><dd>[[51 ms sans, 25 ms avec||51 ms without, 25 ms with]]</dd></div>
+      <div><dt>[[Chercher parmi 5,75 millions de fichiers||Search 5.75 million files]]</dt><dd class="traits"><i style="--p:100%"></i><b style="--p:.4%"></b></dd><dd>[[plus de 24,7 s en parcourant le disque, 11 ms avec l'index||over 24.7 s walking the drive, 11 ms with the index]]</dd></div>
+      <div><dt>[[Ce que Survolt prend en fond||What Survolt uses in the background]]</dt><dd class="traits"><b style="--p:.4%"></b></dd><dd>[[0,06 % du processeur, 15 à 39 Mo de mémoire||0.06% of the processor, 15 to 39 MB of memory]]</dd></div>
+    </dl>
+    <div class="deux">
+      <div><h3>[[Ce que ça ne veut pas dire||What this does not mean]]</h3><p>[[Un PC qui a de la marge n'y gagne presque rien : sur l'un des passages, l'écart est tombé à 1,1 fois. Les autres allaient de 2,6 à 3,7.||A PC with room to spare gains almost nothing: in one run the gap fell to 1.1 times. The others ranged from 2.6 to 3.7.]]</p><p>[[Mesuré le 22 décembre 2026 sur un PC fixe à 8 cœurs, sous Windows 11. Le tien donnera d'autres chiffres.||Measured on 22 December 2026 on an 8 core desktop PC running Windows 11. Yours will give different numbers.]]</p></div>
+      <div><h3>[[Et les FPS ?||What about FPS?]]</h3><p>[[Aucun chiffre ici, parce que le gain n'a pas encore été prouvé en jeu. Il dépend du jeu, du processeur et de ce qui tourne derrière.||No number here, because the gain has not been proven in a game yet. It depends on the game, the processor and what runs behind it.]]</p><p>[[Lance un jeu, clique sur « Prouver le gain » : Survolt s'éteint et se rallume quatre fois en deux minutes, puis te donne la réponse pour ce jeu.||Start a game and click “Prouver le gain”: Survolt turns itself off and on four times in two minutes, then gives you the answer for that game.]]</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="confiance" data-pose="confiance">
+  <div class="large">
+    <h2 class="titre">[[Tout s'annule||Everything undoes]]</h2>
+    <p class="phrase">[[Chaque valeur d'origine est notée avant d'être changée. Un levier rend un réglage, un bouton les rend tous.||Every original value is written down before it changes. A switch gives one setting back, a button gives them all back.]]</p>
+    <div class="deux">
+      <div><h3>[[Ce que Survolt refuse de faire||What Survolt refuses to do]]</h3>
+        <ul class="filets refus"><li>[[Couper l'antivirus, les mises à jour ou les protections du processeur||Turn off the antivirus, updates or processor protections]]</li><li>[[« Nettoyer » le registre ou vider la mémoire en boucle||“Clean” the registry or flush memory in a loop]]</li><li>[[Installer un pilote maison||Install a home made driver]]</li><li>[[Injecter quoi que ce soit dans tes jeux||Inject anything into your games]]</li><li>[[Promettre un PC cent fois plus rapide||Promise a PC a hundred times faster]]</li></ul></div>
+      <div><h3>[[Ce qui sort de ton PC||What leaves your PC]]</h3>
+        <ul class="filets"><li>[[Aucun compte, aucune publicité, aucune statistique.||No account, no ads, no statistics.]]</li><li>[[Survolt se connecte seulement quand tu lances une mesure, aux sites et aux DNS qu'il chronomètre.||Survolt only connects when you start a measurement, to the sites and DNS servers it times.]]</li><li>[[Tes réglages et tes mesures restent dans un dossier, à côté du programme.||Your settings and measurements stay in a folder next to the program.]]</li><li>[[Le code est public : tu peux vérifier tout ça.||The code is public, so you can check all of this.]]</li></ul></div>
+    </div>
+  </div>
+</section>
+
+<section id="installer" data-pose="installer">
+  <div class="large">
+    <h2 class="titre">[[Trois gestes||Three steps]]</h2>
+    <ol class="etapes">
+      <li><h3>[[Télécharge||Download]]</h3><p>[[Un seul fichier de {{mo}} Mo. Mets-le dans un dossier à lui : il y range ses données.||A single {{mo}} MB file. Put it in a folder of its own, where it keeps its data.]]</p><a class="dalle" href="https://github.com/Wantre/survolt/releases/latest/download/Survolt.exe">[[Télécharger pour Windows||Download for Windows]]</a></li>
+      <li><h3>[[Ouvre||Open]]</h3><p>[[Windows peut afficher « Windows a protégé votre ordinateur », parce que le fichier n'a pas de signature payante. Vérifie son empreinte ci-dessous, puis choisis « Informations complémentaires » et « Exécuter quand même ».||Windows may say “Windows protected your PC”, because the file has no paid signature. Check its fingerprint below, then choose “More info” and “Run anyway”.]]</p></li>
+      <li><h3>[[Survolte||Boost]]</h3><p>[[Clique sur « Survolter mon PC » : il mesure, puis applique les réglages recommandés. Redémarre, mesure à nouveau, et l'écart réel s'affiche.||Click “Survolter mon PC”: it measures, then applies the recommended settings. Restart, measure again, and the real difference shows up.]]</p></li>
+    </ol>
+    <div class="empreinte"><h3>[[Vérifier le fichier||Check the file]]</h3><p>[[Dans PowerShell, cette commande doit rendre la même suite de caractères.||In PowerShell, this command must return the same string of characters.]]</p>
+      <div class="code"><code>Get-FileHash .\Survolt.exe</code><button type="button" class="copier" data-texte="Get-FileHash .\Survolt.exe" data-fait="[[Copié||Copied]]">[[Copier la commande||Copy the command]]</button></div>
+      <div class="code"><code class="sha">{{sha256}}</code><button type="button" class="copier" data-texte="{{sha256}}" data-fait="[[Copié||Copied]]">[[Copier l'empreinte||Copy the fingerprint]]</button></div></div>
+  </div>
+</section>
+
+<section id="questions" data-pose="questions">
+  <div class="large etroite">
+    <h2 class="titre">Questions</h2>
+    <details><summary>[[Mes jeux vont-ils passer de 60 à 120 FPS ?||Will my games go from 60 to 120 FPS?]]</summary><p>[[Pas grâce à un réglage de Windows. Survolt réduit surtout les saccades quand d'autres programmes gênent le jeu. Pour doubler l'affichage, il faut ce que ta carte graphique sait faire : DLSS, FSR ou la génération d'images. La fiche de chaque jeu dit ce qui te limite et quoi activer.||Not through a Windows setting. Survolt mostly reduces stutter when other programs get in the game's way. Doubling what you see takes what your graphics card can do: DLSS, FSR or frame generation. Each game's page says what limits you and what to turn on.]]</p></details>
+    <details><summary>[[Mon jeu a un anti-triche. Est-ce un problème ?||My game has an anti-cheat. Is that a problem?]]</summary><p>[[Survolt n'injecte rien et ne modifie aucun jeu. Quand il reconnaît un anti-triche, il ne touche pas au jeu, seulement aux programmes autour. Si un anti-triche se plaint malgré tout, active « Agir sans toucher au jeu » sur sa fiche.||Survolt injects nothing and modifies no game. When it recognizes an anti-cheat, it leaves the game alone and only acts on the programs around it. If an anti-cheat still complains, turn on “Agir sans toucher au jeu” on the game's page.]]</p></details>
+    <details><summary>[[Pourquoi demande-t-il les droits administrateur ?||Why does it ask for administrator rights?]]</summary><p>[[Pour changer les réglages de Windows et pour lire les FPS. Si tu refuses, tout le reste fonctionne.||To change Windows settings and to read FPS. If you decline, everything else works.]]</p></details>
+    <details><summary>[[Et avec une carte AMD ou Intel, ou sur un portable ?||What about an AMD or Intel card, or a laptop?]]</summary><p>[[Il a été testé en vrai sur un seul PC : fixe, processeur AMD, carte NVIDIA. Sans carte NVIDIA, les réglages NVIDIA disparaissent et les conseils changent. Cet affichage a été vérifié, mais pas encore sur une vraie carte AMD ou Intel. Si quelque chose cloche chez toi, <a href="https://github.com/Wantre/survolt/issues">dis-le ici</a>.||It has really been tested on one PC only: a desktop with an AMD processor and an NVIDIA card. Without an NVIDIA card, the NVIDIA settings disappear and the advice changes. That display has been checked, but not yet on a real AMD or Intel card. If something looks wrong on yours, <a href="https://github.com/Wantre/survolt/issues">report it here</a>.]]</p></details>
+    <details><summary>[[J'ai déjà Razer Cortex ou un autre optimiseur.||I already use Razer Cortex or another optimizer.]]</summary><p>[[Garde un seul des deux. Ils changent les mêmes réglages et se défont l'un l'autre.||Keep only one of the two. They change the same settings and undo each other.]]</p></details>
+    <details><summary>[[L'appli existe-t-elle en anglais ?||Is the app available in English?]]</summary><p>[[Pas encore, elle parle seulement français.||Not yet. It only speaks French for now.]]</p></details>
+    <details><summary>[[Comment le retirer ?||How do I remove it?]]</summary><p>[[Clique sur « Remettre le PC comme avant », au bas des Optimisations. Quitte Survolt depuis son icône près de l'horloge, puis supprime son dossier.||Click “Remettre le PC comme avant” at the bottom of Optimisations. Quit Survolt from its icon near the clock, then delete its folder.]]</p></details>
+  </div>
+</section>
+
+<section id="fin" data-pose="fin">
+  <p class="titre geant">Survolt</p>
+  <a class="dalle" href="https://github.com/Wantre/survolt/releases/latest/download/Survolt.exe">[[Télécharger pour Windows||Download for Windows]]</a>
+</section>
+</main>
+
+<footer><span>[[Version {{version}}, licence MIT||Version {{version}}, MIT license]]</span><a href="https://github.com/Wantre/survolt">[[Code source||Source code]]</a><a href="https://github.com/Wantre/survolt/releases">[[Toutes les versions||All versions]]</a><a href="https://github.com/Wantre/survolt/issues">[[Signaler un problème||Report a problem]]</a></footer>
+
+<script src="{{racine}}scene.js"></script>
+<script src="{{racine}}page.js"></script>
+</body>
+</html>

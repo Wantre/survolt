@@ -1,0 +1,13 @@
+# Données de l'utilisateur : jamais dans le dépôt
+Survolt-donnees/
+
+# Fichiers produits
+bin/
+obj/
+*.exe
+__pycache__/
+site/public/index.html
+site/public/en/
+
+.vs/
+*.user
