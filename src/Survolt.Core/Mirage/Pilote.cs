@@ -29,7 +29,7 @@ public sealed class PiloteMirage(Engine e) : IDisposable
     Mirage? _m; int _pid, _bloque, _jeu; double _attente; Arbitre _arbitre = new(); readonly object _l = new();
     public Mirage? Courant => _m is { Actif: true } m ? m : null; public string Etat { get; private set; } = "Prêt"; public MesureMirage Mesure => Courant?.Mesure ?? default;
 
-    /// <summary>Compléter les images ne sert que si le jeu en donne moins que l'écran n'en montre. Sous vingt-quatre, elles sont trop éloignées pour deviner la suite.</summary>
+    /// <summary>Compléter les images ne sert que si le jeu en donne moins que l'écran n'en montre. Sous vingt-quatre, elles sont trop éloignées pour être reliées.</summary>
     public static bool Utile(double fps, int hz) => fps >= 24 && fps < hz * .9;
 
     public void Battre(bool actif, AutoPlan plan, double t)

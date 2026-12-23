@@ -72,7 +72,7 @@ Le cœur de Windows et les pilotes, eux, ne repartent à neuf qu'avec un vrai re
 | | **Spectres** | Trouve les programmes et services qui ne referment jamais rien |
 | Fluidité | **Métronome** | Les programmes cachés n'accélèrent plus l'horloge de Windows |
 | | **Prélude** | Apprend tes habitudes et prépare la prochaine appli |
-| Images | **Mirage** | Affiche plus d'images que le jeu n'en calcule, sans attendre le jeu |
+| Images | **Mirage** | Affiche plus d'images que le jeu n'en calcule, et ta vue suit ta main |
 | | **Cadence** | Garde tes écrans à leur fréquence maximale, et peut essayer plus haut avec une carte NVIDIA |
 | | **Trêve** | L'entretien de Windows passe derrière le jeu |
 | Gardiens | **Sismographe** | Nomme le responsable de chaque micro-blocage |
@@ -87,7 +87,9 @@ Mirage et Cadence changent ce que tu vois, et Ronde supprime de vieux fichiers t
 
 ## Mirage
 
-Les autres méthodes attendent l'image suivante du jeu pour fabriquer celle du milieu : c'est plus fluide, mais en retard. Mirage n'attend rien. Il garde la dernière image et la redessine là où elle devrait être à chaque tour d'écran. Le décor, les personnages et ce qui est posé sur l'écran (arme, viseur, compteurs) sont séparés point par point, et chacun suit son propre mouvement. Mirage apprend aussi ta souris : la vue tourne dès que ta main bouge. Il voit aussi bien dans une cave sombre qu'en plein jour, et il se juge lui-même : là où son mouvement n'explique pas mieux que l'image arrêtée, il se retient.
+Mirage a été refait en entier dans la version 3.2. Il prend les deux dernières vraies images du jeu et tisse celles qui manquent entre elles : il ne devine plus la suite, il relie deux choses vraies. Le monde est donc montré avec un léger retard, environ une image du jeu : 17 millièmes de seconde à 60 images par seconde. Ta vue, elle, n'attend pas : Mirage apprend ta souris et tourne l'image dès que ta main bouge.
+
+Il apprend aussi l'objectif du jeu (grand angle, zoom d'une lunette), pour que rien ne se déforme quand tu tournes la tête. Un éclair, un voile rouge ou une lampe qui s'éteint passent en douceur. L'arme, le viseur et les compteurs restent posés sur l'écran, et un personnage que tu suis du regard reste entier. Là où les deux images ne se ressemblent plus, il montre la vraie image la plus proche au lieu d'un mélange.
 
 `Ctrl + Alt + M` l'allume ou le coupe en pleine partie, pour comparer. S'il coûte des images au jeu, il s'allège, puis se coupe. Garde-le pour les jeux solo : un anti-triche peut refuser un affichage par-dessus.
 
@@ -106,7 +108,7 @@ Sur un PC fixe à 8 cœurs sous Windows 11, les 22 et 23 décembre 2026 :
 
 - D'un passage à l'autre, le premier écart allait de 2,6 à 3,7 fois. Il est tombé à 1,1 fois quand le PC avait de la marge.
 - En fond, Survolt prend environ 0,2 % du processeur et 20 à 60 Mo de mémoire.
-- **Mirage** : un petit jeu de test à 60 images par seconde passe à 180 à l'écran. Les à-coups de la vue tombent de 8,4 points à 0,9, et la vue suit la main à 3 ms près, contre 19 ms de retard pour le jeu seul. Sur l'extrait du site, chaque image affichée colle à 99 % à la vraie, contre 86 % si on répète l'ancienne. En 2560 x 1440 sur une RTX 5060, il prend 1,3 ms par image du jeu et 0,3 ms par image ajoutée. Sur un jeu de test qui occupe toute la carte, le nombre d'images calculées par le jeu n'a pas baissé. Sur huit scènes très agitées tirées d'un vrai moteur de jeu, l'erreur moyenne baisse de 19 % par rapport à l'image répétée (10 % avec la version 3.0.0) : dans une course folle pleine d'explosions, le gain est réel mais modeste.
+- **Mirage** : un petit jeu de test à 60 images par seconde passe à 180 à l'écran. Les à-coups de la vue tombent de 3 points à 0,7, et la vue suit la main avec 19 ms de retard, contre 41 ms pour le jeu seul. Sur l'extrait du site, chaque image affichée colle à 96 % à la vraie, contre 65 % si on répète l'ancienne. Sur quatre scènes très agitées tirées d'un vrai moteur de jeu, la part de l'image où l'on voit un défaut est presque divisée par deux. En 2560 x 1440 sur une RTX 5060, il prend 0,6 ms par image du jeu et 0,5 ms par image ajoutée. Quand le jeu occupe déjà toute la carte graphique, il calcule 4 à 7 % d'images en moins, mais l'écran en montre trois fois plus.
 - **Métronome** : aucun écart net dans les deux derniers essais. Le bouton « Prouver » refait la mesure chez toi.
 - **Aucun gain de FPS n'est encore prouvé sur un vrai jeu du commerce.** Il dépend du jeu, du PC et de ce qui tourne à côté. « Prouver le gain », sur la fiche d'un jeu, te donne la réponse chez toi.
 
@@ -129,7 +131,7 @@ Tes réglages et tes mesures restent sur ton PC : dans ton profil Windows (`%LOC
 ## Limites connues
 
 - Testé en vrai sur un seul PC : fixe, processeur AMD, carte NVIDIA. L'affichage sans carte NVIDIA a été vérifié, mais pas sur une vraie carte AMD ou Intel, ni sur un portable. [Tes retours](https://github.com/Wantre/survolt/issues) sont précieux.
-- Cette version de Mirage n'a pas encore été essayée sur de vrais jeux du commerce, et quelques points peuvent trembler autour de ce qui bouge très vite.
+- Mirage 3.2 a été mesuré sur des jeux de test et un vrai moteur de jeu, pas encore sur de vrais jeux du commerce. Le bord d'une arme peut encore s'effilocher un peu pendant un virage rapide, surtout quand le jeu tourne à 30 images par seconde.
 - L'essai d'une fréquence d'écran plus haute que celle annoncée n'a pas encore été fait sur un vrai écran. Survolt revient tout seul en arrière au bout de 15 secondes sans réponse.
 - L'appli parle seulement français.
 - N'utilise pas deux optimiseurs à la fois : ils se défont l'un l'autre.

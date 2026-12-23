@@ -60,4 +60,31 @@ public static class Pose
             Installation.Retirer(Genre.Perso); T.Vrai(!Directory.Exists(Path.GetDirectoryName(exe)) && !File.Exists(Path.Combine(d, "Programs", "Survolt.lnk")) && Reg.Text(k + @"\Uninstall\Survolt", "DisplayName") == null, "retiré"); T.Vrai(File.Exists(Path.Combine(c.Donnees, "reglages.json")), "données gardées"); return string.Join(", ", dits);
         } finally { Installation.Labo = null; Store.Dir = avant; Reg.DeleteTree(@"HKCU\Software\Survolt-essai"); Directory.Delete(d, true); }
     }
+
+    // ---------------- fermer un autre Survolt ----------------
+    /// <summary>Un faux Survolt, dans son propre processus : une fenêtre cachée, et un mot laissé en partant. « Têtu » : il refuse de se fermer.</summary>
+    internal static int Factice(string mot, bool tetu)
+    {
+        int code = 1; var f = new Thread(() => { var a = new System.Windows.Application { ShutdownMode = System.Windows.ShutdownMode.OnExplicitShutdown }; a.SessionEnding += (_, e) => { if (tetu) { e.Cancel = true; return; } File.WriteAllText(mot, "rangé"); a.Shutdown(); }; var w = new System.Windows.Window { Width = 10, Height = 10, Left = -4000, ShowInTaskbar = false, ShowActivated = false, WindowStyle = System.Windows.WindowStyle.None }; w.Loaded += (_, _) => File.WriteAllText(mot + ".pret", ""); w.Show(); code = a.Run(); }); f.SetApartmentState(ApartmentState.STA); f.Start(); f.Join(); return code;
+    }
+    [Test("Installation : un autre Survolt ouvert se range puis se ferme, un têtu est arrêté", Reel = true)]
+    public static string FermerLesAutres()
+    {
+        // Sous un autre nom : le vrai Survolt de ce PC ne doit rien remarquer
+        string nom = "SurvoltFactice" + Environment.ProcessId, exe = Path.Combine(AppContext.BaseDirectory, nom + ".exe"), d = Neuf("fermer"); File.Copy(Environment.ProcessPath!, exe, true); var l = new List<System.Diagnostics.Process>(); try
+        {
+            System.Diagnostics.Process Lancer(string mot, params string[] plus) { var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe, ["--survolt", mot, .. plus]) { UseShellExecute = false, CreateNoWindow = true })!; l.Add(p); for (int i = 0; i < 100 && !File.Exists(mot + ".pret"); i++) Thread.Sleep(100); T.Vrai(File.Exists(mot + ".pret"), "le faux Survolt ne s'ouvre pas"); return p; }
+            string bon = Path.Combine(d, "bon"), tetu = Path.Combine(d, "tetu"); var a = Lancer(bon); var b = Lancer(tetu, "--tetu"); var garde = Lancer(Path.Combine(d, "garde")); var t = System.Diagnostics.Stopwatch.StartNew(); var donnees = Installation.Fermer(garde.Id, nom);
+            T.Vrai(a.HasExited && File.Exists(bon), "le premier ne s'est pas rangé avant de partir"); T.Vrai(b.HasExited && !File.Exists(tetu), "le têtu tourne encore"); T.Vrai(!garde.HasExited, "celui qu'il fallait garder est parti"); T.Egal(2, donnees.Count, "dossiers de données"); T.Egal(0, Installation.Fermer(garde.Id, nom + "absent").Count, "personne à fermer"); return $"en {t.Elapsed.TotalSeconds:0.0} s";
+        } finally { foreach (var p in l) try { if (!p.HasExited) { p.Kill(); p.WaitForExit(3000); } } catch { } for (int i = 0; i < 20; i++) try { File.Delete(exe); break; } catch { Thread.Sleep(100); } Directory.Delete(d, true); }
+    }
+    /// <summary>Un appel à Windows mal déclaré ne se voit qu'au moment où l'on s'en sert : l'installation plantait ainsi, mais seulement si un autre Survolt tournait.</summary>
+    [Test("Windows : chaque appel au système est bien déclaré")]
+    public static string AppelsJustes()
+    {
+        int n = 0; var rates = new List<string>(); foreach (var m in typeof(Installation).Assembly.GetTypes().SelectMany(t => t.GetMethods(System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.DeclaredOnly)).Where(m => (m.Attributes & System.Reflection.MethodAttributes.PinvokeImpl) != 0))
+        {
+            n++; try { System.Runtime.InteropServices.Marshal.Prelink(m); } catch (DllNotFoundException) { /* pilote absent de ce PC */ } catch (Exception e) { rates.Add($"{m.DeclaringType!.Name}.{m.Name} : {e.GetType().Name}"); }
+        } T.Vrai(rates.Count == 0, string.Join(" ; ", rates)); return $"{n} appels";
+    }
 }

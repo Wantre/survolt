@@ -85,15 +85,15 @@ public static class Installation
     }
 
     // ---------------- fermer les autres ----------------
-    [DllImport("user32.dll")] static extern bool EnumWindows(Func<IntPtr, IntPtr, bool> f, IntPtr p); [DllImport("user32.dll")] static extern uint GetWindowThreadProcessId(IntPtr h, out int pid); [DllImport("user32.dll")] static extern IntPtr SendMessageTimeoutW(IntPtr h, uint m, IntPtr w, IntPtr l, uint f, uint ms, out IntPtr r);
+    [DllImport("user32.dll")] static extern IntPtr SendMessageTimeoutW(IntPtr h, uint m, IntPtr w, IntPtr l, uint f, uint ms, out IntPtr r);
     /// <summary>
     /// Ferme proprement chaque Survolt en marche, comme Windows le fait à l'extinction : chacun rend d'abord le PC à son état normal.
     /// Renvoie leurs dossiers de données. Celui qui ne répond pas est arrêté, et le prochain lancement répare derrière lui.
     /// </summary>
-    public static List<string> Fermer(int sauf = 0)
+    public static List<string> Fermer(int sauf = 0, string nom = "Survolt")
     {
-        var d = new List<string>(); var l = Process.GetProcessesByName("Survolt").Where(p => p.Id != Environment.ProcessId && p.Id != sauf).ToList(); foreach (var p in l) try { if (p.MainModule?.FileName is { } f) d.Add(Path.Combine(Path.GetDirectoryName(f)!, "Survolt-donnees")); } catch { }
-        if (l.Count == 0) return d; var pids = l.Select(p => p.Id).ToHashSet(); EnumWindows((h, _) => { GetWindowThreadProcessId(h, out var pid); if (pids.Contains(pid)) SendMessageTimeoutW(h, 0x11, 0, 0, 2, 3000, out IntPtr _); return true; }, 0);
+        var d = new List<string>(); var l = Process.GetProcessesByName(nom).Where(p => p.Id != Environment.ProcessId && p.Id != sauf).ToList(); foreach (var p in l) try { if (p.MainModule?.FileName is { } f) d.Add(Path.Combine(Path.GetDirectoryName(f)!, "Survolt-donnees")); } catch { }
+        if (l.Count == 0) return d; var pids = l.Select(p => p.Id).ToHashSet(); Native.EnumWindows((h, _) => { Native.GetWindowThreadProcessId(h, out int pid); if (pids.Contains(pid)) SendMessageTimeoutW(h, 0x11, 0, 0, 2, 3000, out IntPtr _); return true; }, 0);
         var s = Stopwatch.StartNew(); foreach (var p in l) { try { if (!p.WaitForExit((int)Math.Max(200, 9000 - s.ElapsedMilliseconds))) { p.Kill(); p.WaitForExit(4000); } } catch { } if (!Fini(p)) throw new UnauthorizedAccessException("Un autre Survolt tourne avec les droits administrateur. Quitte-le depuis son icône près de l'horloge, ou accepte les droits administrateur."); } return d;
     }
     static bool Fini(Process p) { try { return p.HasExited; } catch { return false; } }

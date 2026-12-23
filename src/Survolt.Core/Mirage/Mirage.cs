@@ -131,8 +131,8 @@ sealed unsafe class Souris : IDisposable
 }
 
 /// <summary>
-/// Mirage : le jeu dessine 60 images, l'écran en montre 120, 144 ou 180. Entre deux vraies images, la dernière est redessinée telle qu'elle
-/// devrait être à l'instant où l'écran s'allume, d'après le mouvement du jeu et celui de la souris. Aucune image n'est retenue pour cela.
+/// Mirage : le jeu dessine 40 ou 60 images, l'écran en montre 120, 144 ou 180. Celles qui manquent sont tissées entre deux vraies images du jeu : rien n'est
+/// deviné. La rotation de la tête est calculée à part et suit la souris, pour que le regard ne traîne pas derrière la main.
 /// </summary>
 public sealed class Mirage : IDisposable
 {
@@ -152,10 +152,11 @@ public sealed class Mirage : IDisposable
     internal static long Heure(long jeton) => (long)(jeton * (1e7 / Stopwatch.Frequency));
     void Boucle()
     {
-        // Nos images demandent un tiers de millième de seconde à la carte graphique : elles passent avant tout le reste, sinon elles arrivent trop tard.
-        // Une fois rendue, cette priorité ne revient plus vraiment (mesuré : 87 images manquées par seconde au second départ), donc on la garde
-        using var g = new Graphique(); if (D3DKMTSetProcessSchedulingPriorityClass(Native.GetCurrentProcess(), 5) != 0) D3DKMTSetProcessSchedulingPriorityClass(Native.GetCurrentProcess(), 4); timeBeginPeriod(1); var (ecran, hz) = EcranDe(_jeu); hz = Math.Max(30, hz); GetClientRect(_jeu, out var cr); int l = cr.Right & ~1, h = cr.Bottom & ~1; if (l < 200 || h < 150) throw new InvalidOperationException("La fenêtre du jeu est trop petite."); var o = new P(); ClientToScreen(_jeu, ref o);
-        using var regard = new Regard(g, _jeu); using var voile = new Voile(g, o.X, o.Y, l, h); using var ant = new Anticipateur(g, l, h, l * (long)h > 5_000_000 ? _finesse + 1 : _finesse); var men = new Meneur(ant, l); men.Main.AppartDuFil = true; using var souris = new Souris(men.Main.Bouger); using var bal = new Balayage(ecran, hz);
+        // Nos images demandent moins d'un demi-millième de seconde à la carte graphique : elles passent avant tout le reste, sinon elles arrivent trop tard.
+        // Il faut la demander avant d'ouvrir la carte graphique : demandée après, elle ne vaut que pour le départ suivant (mesuré : 38 images manquées par seconde,
+        // puis zéro). On la garde ensuite, car une fois rendue elle ne revient plus vraiment
+        if (D3DKMTSetProcessSchedulingPriorityClass(Native.GetCurrentProcess(), 5) != 0) D3DKMTSetProcessSchedulingPriorityClass(Native.GetCurrentProcess(), 4); using var g = new Graphique(); timeBeginPeriod(1); var (ecran, hz) = EcranDe(_jeu); hz = Math.Max(30, hz); GetClientRect(_jeu, out var cr); int l = cr.Right & ~1, h = cr.Bottom & ~1; if (l < 200 || h < 150) throw new InvalidOperationException("La fenêtre du jeu est trop petite."); var o = new P(); ClientToScreen(_jeu, ref o);
+        using var regard = new Regard(g, _jeu); using var voile = new Voile(g, o.X, o.Y, l, h); using var ant = new Tisseur(g, l, h, _finesse + (l > 2000 ? 1 : 0)); var men = new Meneur(ant); men.Main.AppartDuFil = true; using var souris = new Souris(men.Main.Bouger); using var bal = new Balayage(ecran, hz);
         var minuteur = Native.CreateWaitableTimerExW(IntPtr.Zero, null, 2, 0x1F0003); double ms = Stopwatch.Frequency / 1000.0, marge = 2.4, vise = 0, travail = 0, retard = 0; long dernier = Stopwatch.GetTimestamp(); int vraies = 0, montrees = 0, manques = 0, tours = 0; uint im0 = 0, to0 = 0; var chrono = Stopwatch.StartNew();
         void Prendre(IntPtr tex)
         {
@@ -174,7 +175,7 @@ public sealed class Mirage : IDisposable
                     if (regard.Suivante(Prendre, out long quand, out int n)) { men.Recevoir(quand, n); vraies += n; dernier = Stopwatch.GetTimestamp(); } men.Conclure(); if (Stopwatch.GetTimestamp() >= vise || _fin) break; Dormir(vise);
                 }
                 double silence = Stopwatch.GetElapsedTime(dernier).TotalMilliseconds; if (silence > 400) { voile.Montrer(false); men.Oublier(); Thread.Sleep(4); continue; } if (ant.Vraies < 3) continue; voile.Suivre(o.X, o.Y); if (voile.Vu && !voile.Attendre(30)) continue;
-                long debut = Stopwatch.GetTimestamp(); var (avance, camera) = men.Viser(Heure(debut)); ant.Peindre(voile.Cible, avance, camera); Controle?.Invoke(g, voile.Tampon, l, h, men); int p = voile.Presenter(); travail += (Stopwatch.GetElapsedTime(debut).TotalMilliseconds - travail) * .05; voile.Montrer(true); montrees++; if (p < 0) throw new InvalidOperationException($"L'affichage s'est arrêté (0x{p:X8})");
+                long debut = Stopwatch.GetTimestamp(); ant.Peindre(voile.Cible, men.Viser(Heure(debut))); Controle?.Invoke(g, voile.Tampon, l, h, men); int p = voile.Presenter(); travail += (Stopwatch.GetElapsedTime(debut).TotalMilliseconds - travail) * .05; voile.Montrer(true); montrees++; if (p < 0) throw new InvalidOperationException($"L'affichage s'est arrêté (0x{p:X8})");
                 // Une image arrivée trop tard pour son tour d'écran : on partira un peu plus tôt. Tout va bien : on repousse le départ, pour rester au plus frais
                 if (voile.Passage(out var im, out var to) && im != im0) { if (im0 != 0 && im > im0) { int perdus = (int)(to - to0) - (int)(im - im0); if (perdus > 0 && perdus < 8) { manques += perdus; marge = Math.Min(marge + .25, tour / ms * .75); } else marge = Math.Max(1.3, marge - .004); } im0 = im; to0 = to; }
                 retard += ((debut - dernier) / ms - retard) * .02; if (chrono.ElapsedMilliseconds >= 1000) { double s = chrono.Elapsed.TotalSeconds; Mesure = new(vraies / s, montrees / s, marge + tour / ms, travail, hz, men.Main.Confiance, manques / s); vraies = montrees = manques = 0; chrono.Restart(); }

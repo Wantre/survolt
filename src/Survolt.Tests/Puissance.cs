@@ -69,7 +69,7 @@ public static class Puissance
     {
         using var p = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, "--dors") { UseShellExecute = false, CreateNoWindow = true })!; try
         {
-            Thread.Sleep(300); var t = new ProcessTable(); t.Refresh(); var g = new Governor(); var l = new Dictionary<int, Lane> { [p.Id] = Lane.Rapide }; g.Apply(l, t.Current); p.Refresh(); T.Egal(ProcessPriorityClass.AboveNormal, p.PriorityClass); g.Leviers = Leviers.Defaut with { Priorite = false }; T.Egal(0, g.Apply(l, t.Current).Count, "annoncé pour rien"); p.Refresh(); T.Egal(ProcessPriorityClass.Normal, p.PriorityClass, "levier");
+            Thread.Sleep(300); p.PriorityClass = ProcessPriorityClass.Normal; var t = new ProcessTable(); t.Refresh(); var g = new Governor(); var l = new Dictionary<int, Lane> { [p.Id] = Lane.Rapide }; g.Apply(l, t.Current); p.Refresh(); T.Egal(ProcessPriorityClass.AboveNormal, p.PriorityClass); g.Leviers = Leviers.Defaut with { Priorite = false }; T.Egal(0, g.Apply(l, t.Current).Count, "annoncé pour rien"); p.Refresh(); T.Egal(ProcessPriorityClass.Normal, p.PriorityClass, "levier");
             g.Leviers = Leviers.Defaut; g.Apply(l, t.Current); p.Refresh(); T.Egal(ProcessPriorityClass.AboveNormal, p.PriorityClass, "retour"); g.RestoreAll(); p.Refresh(); T.Egal(ProcessPriorityClass.Normal, p.PriorityClass, "rendu"); return $"bloc du jeu : {g.BlocSize} fils";
         } finally { p.Kill(); }
     }

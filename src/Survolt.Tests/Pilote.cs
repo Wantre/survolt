@@ -99,7 +99,7 @@ public static class Pilote
     [Test("Exécution : processus réellement déplacé puis rendu à l'identique", Reel = true)]
     public static string Reel()
     {
-        using var c = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, "--dors") { UseShellExecute = false, CreateNoWindow = true })!; Thread.Sleep(300);
+        using var c = Process.Start(new ProcessStartInfo(Environment.ProcessPath!, "--dors") { UseShellExecute = false, CreateNoWindow = true })!; Thread.Sleep(300); c.PriorityClass = ProcessPriorityClass.Normal; // un Survolt installé sur ce PC a pu faire passer les tests après le reste
         try
         {
             var g = new Governor(); var t = new ProcessTable(); t.Refresh(); c.Refresh(); T.Egal(ProcessPriorityClass.Normal, c.PriorityClass, "départ");

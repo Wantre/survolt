@@ -72,7 +72,7 @@ The core of Windows and the drivers only start afresh with a real restart.
 | | **Spectres** (ghosts) | Finds the programs and services that never close anything |
 | Smoothness | **Métronome** (metronome) | Hidden programs no longer speed up the Windows clock |
 | | **Prélude** (prelude) | Learns your habits and readies the next app |
-| Pictures | **Mirage** | Shows more pictures than the game computes, without waiting for the game |
+| Pictures | **Mirage** | Shows more pictures than the game computes, and your view follows your hand |
 | | **Cadence** | Keeps your screens at their top refresh rate, and can try higher with an NVIDIA card |
 | | **Trêve** (truce) | Windows upkeep goes behind the game |
 | Guardians | **Sismographe** (seismograph) | Names the culprit behind every micro-freeze |
@@ -87,7 +87,9 @@ Mirage and Cadence change what you see, and Ronde deletes old temporary files, s
 
 ## Mirage
 
-Other methods wait for the game's next picture to build the one in between: smoother, but late. Mirage waits for nothing. It keeps the last picture and redraws it where it should be at every screen refresh. The scenery, the characters and whatever sits on the screen (weapon, crosshair, counters) are separated pixel by pixel, and each follows its own motion. Mirage also learns your mouse: the view turns as soon as your hand moves. It sees as well in a dark cellar as in daylight, and it judges itself: wherever its motion explains no more than a still picture would, it holds back.
+Mirage was rebuilt from scratch in version 3.2. It takes the game's last two true pictures and weaves the missing ones between them: it no longer guesses what comes next, it joins two true things. The world is therefore shown slightly late, by about one game picture: 17 thousandths of a second at 60 pictures a second. Your view does not wait: Mirage learns your mouse and turns the picture as soon as your hand moves.
+
+It also learns the game's lens (wide angle, scope zoom), so nothing bends when you turn your head. A flash, a red veil or a light going out passes smoothly. The weapon, the crosshair and the counters stay put on the screen, and a character you follow with your eyes stays whole. Wherever the two pictures no longer match, it shows the nearest true one instead of a blend.
 
 `Ctrl + Alt + M` turns it on or off mid game, so you can compare. If it costs the game any frames, it lightens up, then turns itself off. Keep it for single player games: an anti-cheat may refuse an overlay.
 
@@ -106,7 +108,7 @@ On an 8 core desktop PC running Windows 11, on 22 and 23 December 2026:
 
 - From one run to the next, the first gap ranged from 2.6 to 3.7 times. It fell to 1.1 times when the PC had room to spare.
 - In the background, Survolt uses about 0.2% of the processor and 20 to 60 MB of memory.
-- **Mirage**: a small test game running at 60 pictures a second reaches 180 on screen. Jolts in the view drop from 8.4 pixels to 0.9, and the view follows the hand within 3 ms, against 19 ms of delay for the game alone. On the site's clip, every picture shown matches the true one at 99%, against 86% when repeating the old one. At 2560 x 1440 on an RTX 5060, it takes 1.3 ms per game picture and 0.3 ms per added one. On a test game that fills the whole graphics card, the game kept computing as many pictures as before. On eight very hectic scenes taken from a real game engine, the average error drops by 19% compared with repeating the picture (10% with version 3.0.0): in a mad run full of explosions the gain is real but modest.
+- **Mirage**: a small test game running at 60 pictures a second reaches 180 on screen. Jolts in the view drop from 3 pixels to 0.7, and the view follows the hand 19 ms behind, against 41 ms for the game alone. On the site's clip, every picture shown matches the true one at 96%, against 65% when repeating the old one. On four very hectic scenes taken from a real game engine, the share of the picture with a visible flaw is almost halved. At 2560 x 1440 on an RTX 5060, it takes 0.6 ms per game picture and 0.5 ms per added one. When the game already fills the whole graphics card, it computes 4 to 7% fewer pictures, but the screen shows three times as many.
 - **Métronome**: no clear difference in the last two runs. The “Prouver” button measures it again on your PC.
 - **No FPS gain has been proven on a real commercial game yet.** It depends on the game, the PC and what runs next to it. “Prouver le gain”, on a game's page, gives you the answer on yours.
 
@@ -129,7 +131,7 @@ Your settings and measurements stay on your PC: in your Windows profile (`%LOCAL
 ## Known limits
 
 - Really tested on one PC only: a desktop with an AMD processor and an NVIDIA card. The display without an NVIDIA card was checked, but not on a real AMD or Intel card, nor on a laptop. [Your feedback](https://github.com/Wantre/survolt/issues) is precious.
-- This version of Mirage has not been tried on real commercial games yet, and a few pixels may shimmer around things that move very fast.
+- Mirage 3.2 has been measured on test games and a real game engine, not on commercial games yet. The edge of a weapon may still fray a little during a fast turn, mostly when the game runs at 30 pictures a second.
 - Trying a refresh rate above the advertised one has not been done on a real screen yet. Survolt goes back on its own after 15 seconds without an answer.
 - The app only speaks French.
 - Do not run two optimizers at once: they undo each other.
