@@ -115,6 +115,29 @@ public static class Maison
     [Test("Dictionnaire : le détour en bâtit un sain", Reel = true)]
     public static string Detour() { int ici = Dictionnaire.PerdusAvec(Dictionnaire.Ordinaire); var sain = Dictionnaire.Sain(); T.Vrai(sain != null, "aucune écriture saine"); var lui = Fenetres.Variable(Mue.PidBureau, "ProgramData"); T.Vrai(lui == null || lui.Equals(Dictionnaire.Ordinaire, StringComparison.OrdinalIgnoreCase), "variable de l'explorateur : " + lui); T.Egal(0, Dictionnaire.PerdusBureau(), "mots perdus pour l'explorateur"); return $"{ici} mots perdus dans Windows, 0 avec {sain}, explorateur en {lui ?? "lecture refusée"}"; }
 
+    [Test("Dictionnaire : l'écriture saine ne dure que la session")]
+    public static string Repandu()
+    {
+        var avant = Dictionnaire.Session; var pd = Environment.GetEnvironmentVariable("ProgramData"); var o = Dictionnaire.Ordinaire; var autre = Dictionnaire.Ecritures().Skip(1).First(); Dictionnaire.Session = @"HKCU\Software\Survolt-essai-session"; try
+        {
+            Reg.DeleteTree(Dictionnaire.Session); T.Vrai(!Dictionnaire.Repandre(autre) && Reg.Text(Dictionnaire.Session, "ProgramData") == null, "une clé qui survivrait au redémarrage a été créée");
+            Reg.Write(Dictionnaire.Session, "USERNAME", RegData.Sz("x")); T.Vrai(Dictionnaire.Repandre(autre), "rien d'écrit"); T.Egal(autre, Reg.Text(Dictionnaire.Session, "ProgramData")); T.Vrai(!Dictionnaire.Repandre(autre), "écrit deux fois");
+            // Lancé avec l'écriture saine, Survolt doit encore savoir laquelle est l'ordinaire, sinon il défait sa propre réparation
+            Environment.SetEnvironmentVariable("ProgramData", autre); T.Egal(o, Dictionnaire.Ordinaire, "écriture ordinaire"); T.Vrai(Dictionnaire.Repandre(null), "pas retirée"); T.Vrai(Reg.Text(Dictionnaire.Session, "ProgramData") == null && Reg.Text(Dictionnaire.Session, "USERNAME") == "x", "le reste a bougé"); return $"{o} remplacé par {autre}, puis rendu";
+        }
+        finally { Reg.DeleteTree(Dictionnaire.Session); Dictionnaire.Session = avant; Environment.SetEnvironmentVariable("ProgramData", pd); }
+    }
+
+    [Test("Dictionnaire : ce que Windows lance reçoit l'écriture saine", Reel = true)]
+    public static string Recue()
+    {
+        if (!Dictionnaire.Presente) return "variables de session absentes, laissé de côté"; var avant = Reg.Text(Dictionnaire.Session, "ProgramData"); var autre = Dictionnaire.Ecritures().Skip(2).First(); var f = Path.Combine(Path.GetTempPath(), $"survolt-pd-{Environment.ProcessId}.txt"); try
+        {
+            Dictionnaire.Repandre(autre); if (Mue.Lancer($"cmd.exe /d /c set ProgramData > \"{f}\"", true, []) == 0) return "bureau absent, laissé de côté"; for (int i = 0; i < 60 && (!File.Exists(f) || new FileInfo(f).Length == 0); i++) Thread.Sleep(50); Thread.Sleep(150); var s = File.ReadAllText(f); T.Vrai(s.Contains("=" + autre), "reçu : " + s.Trim()); return s.Trim();
+        }
+        finally { Dictionnaire.Repandre(avant); try { File.Delete(f); } catch { } }
+    }
+
     [Test("Lancer comme Windows : variables de l'utilisateur, jamais les nôtres", Reel = true)]
     public static string Pur()
     {

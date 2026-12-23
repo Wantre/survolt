@@ -81,7 +81,7 @@ public sealed class Systemes : IDisposable
         if (Actif("ronde") && !_e.Suspended) Ronde.Battre(t, inactif, jeu, _e.Antenne.Pids.Count > 0, s);
         if (Actif("prelude")) Prelude.Voir(t, procs, Session, !jeu && s.Cpu < 60 && s.DiskPct < 40);
         if (Actif("vigie") && Vigie.Regarder(t, procs.Values) is { } a) _e.Say(a.Libre < 2L << 30 ? $"Le disque {a.Disque} est plein" + (a.Qui.Length > 0 ? $", {AppList.NiceName(a.Qui, "")} écrit dessus" : "") : $"Le disque {a.Disque} sera plein dans {Math.Max(1, a.Minutes):0} min" + (a.Qui.Length > 0 ? $" : {AppList.NiceName(a.Qui, "")} écrit beaucoup" : ""), "");
-        if (t - _fuites > 60) { _fuites = t; Task.Run(() => { Chercher(procs); }); } if (t - _mots > 600) { _mots = t; Task.Run(() => { int avant = MotsPerdus, n = Dictionnaire.PerdusBureau(); if (n > 0 && avant == 0) _e.Say("Le dictionnaire de l'explorateur vient de s'abîmer. Renaissance peut le refaire", ""); MotsPerdus = n; }); }
+        if (t - _fuites > 60) { _fuites = t; Task.Run(() => { Chercher(procs); }); } if (t - _mots > 600) { _mots = t; Task.Run(() => { if (!Exemple.Actif && Dictionnaire.Soigner()) _e.Say("Le dictionnaire de Windows était abîmé. Survolt en a refait un : tes dossiers s'ouvrent de nouveau depuis tes applis", "\uE8B7"); int avant = MotsPerdus, n = Dictionnaire.PerdusBureau(); if (n > 0 && avant == 0) _e.Say("Le dictionnaire de l'explorateur vient de s'abîmer. Renaissance peut le refaire", ""); MotsPerdus = n; }); }
         if (_change && t - _sauve > 60) { _sauve = t; Sauver(); }
     }
     public void Chercher(IReadOnlyDictionary<int, ProcInfo>? procs = null)

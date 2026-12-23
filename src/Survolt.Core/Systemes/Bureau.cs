@@ -76,7 +76,8 @@ public static unsafe class Mue
     {
         // Relancer l'explorateur couperait une copie en route : on refuse plutôt que d'abîmer un fichier
         if (CopieEnCours) throw new InvalidOperationException("Une copie de fichiers est en cours. Attends qu'elle se termine, puis recommence.");
-        var chrono = Stopwatch.StartNew(); var dossiers = rouvrir ? DossiersOuverts() : []; int pid = PidBureau, poignees = 0; long mem = 0;
+        // Les dossiers rouverts passent par un explorateur que Windows lance lui-même : il lui faut la même écriture
+        Dictionnaire.Repandre(ecriture); var chrono = Stopwatch.StartNew(); var dossiers = rouvrir ? DossiersOuverts() : []; int pid = PidBureau, poignees = 0; long mem = 0;
         try { using var p = Process.GetProcessById(pid); poignees = p.HandleCount; mem = p.PrivateMemorySize64; } catch { }
         // Demande de départ officielle, celle du menu caché de la barre des tâches : Windows ne relance pas l'explorateur dans notre dos
         bool poli = false; if (pid != 0) { PostMessageW(FindWindowW("Shell_TrayWnd", null), 0x5B4, 0, 0); poli = Attendre(() => !Barre || !Vivant(pid), 5000); if (poli) Attendre(() => !Vivant(pid), 1500); }

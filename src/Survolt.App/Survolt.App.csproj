@@ -10,7 +10,7 @@
     <RootNamespace>Survolt.App</RootNamespace>
     <ApplicationManifest>app.manifest</ApplicationManifest>
     <ApplicationIcon Condition="Exists('Assets\survolt.ico')">Assets\survolt.ico</ApplicationIcon>
-    <Version>3.2.0</Version>
+    <Version>3.2.1</Version>
     <Product>Survolt</Product>
     <AssemblyTitle>Survolt</AssemblyTitle>
     <Description>Survolt</Description>

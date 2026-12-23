@@ -53,7 +53,7 @@ Shortcuts: `Ctrl + Alt + S` shows or hides Survolt, `Ctrl + Alt + F` shows FPS o
 
 After a few days, a PC gets heavy: File Explorer holds on to leftovers, services take and never give back, Windows gets close to its memory limit. Renaissance renews all of that while your apps stay open. It refuses to start if a file copy is running.
 
-It also repairs a fault Windows never reports: when the dictionary describing files gets damaged, File Explorer no longer shows the free space on drives and sorts downloads badly. Normally that takes a restart.
+It also repairs a fault Windows never reports: when the dictionary describing files gets damaged, File Explorer no longer shows the free space on drives, sorts downloads badly, and a folder opened from an app does not show up at all. Normally that takes a restart. Survolt brings folder opening back by itself, closing nothing, and Renaissance renews the rest.
 
 The core of Windows and the drivers only start afresh with a real restart.
 

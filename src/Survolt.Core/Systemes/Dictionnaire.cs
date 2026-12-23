@@ -42,6 +42,25 @@ public static class Dictionnaire
     /// <summary>La première écriture qui donne un dictionnaire sain : l'ordinaire si elle convient, sinon un détour. Null si rien ne marche.</summary>
     public static string? Sain() { foreach (var e in Ecritures()) if (PerdusAvec(e) == 0) return e; return null; }
 
+    /// <summary>Variables de cette session seulement : Windows les oublie au redémarrage, en même temps que l'exemplaire abîmé.</summary>
+    internal static string Session = @"HKCU\Volatile Environment"; internal static bool Presente => Reg.ValueNames(Session).Length > 0;
+    /// <summary>
+    /// Donne l'écriture saine à tout ce que Windows lance lui-même. Un dossier ouvert depuis un navigateur passe par un explorateur que Windows démarre à part :
+    /// sans cela il tombe sur l'exemplaire abîmé, la fenêtre ne s'ouvre pas et le programme reste bloqué. Vrai si quelque chose a changé.
+    /// </summary>
+    public static bool Repandre(string? ecriture)
+    {
+        var v = ecriture == null || ecriture == Ordinaire ? null : ecriture; if (Reg.Text(Session, "ProgramData") == v) return false;
+        // Une clé créée par nous survivrait au redémarrage : sans celle de Windows, on s'abstient
+        if (v != null && !Presente) return false; try { Reg.Write(Session, "ProgramData", v == null ? null : RegData.Sz(v)); Log.Write(v == null ? "Dictionnaire : retour à l'écriture ordinaire" : "Dictionnaire : écriture saine donnée à Windows"); return true; } catch (Exception e) when (e is UnauthorizedAccessException or IOException or System.Security.SecurityException) { Log.Write("Dictionnaire : " + e.Message); return false; }
+    }
+    /// <summary>Contrôle l'exemplaire que Windows donne à tout le monde et le contourne s'il est abîmé, sans rien fermer. Vrai si une réparation vient d'avoir lieu.</summary>
+    public static bool Soigner()
+    {
+        if (Environment.GetEnvironmentVariable("ProgramData") == Ordinaire && Perdus() == 0) { Repandre(null); return false; }
+        RecreerDossier(); return Sain() is { } s && Repandre(s) && s != Ordinaire;
+    }
+
     /// <summary>
     /// Mots perdus pour l'explorateur ouvert en ce moment, qui n'a pas forcément le même dictionnaire que nous.
     /// S'il refuse d'être lu, c'est qu'un Survolt en administrateur l'a déjà refait à neuf : on ne crie pas au loup.

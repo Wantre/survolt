@@ -18,7 +18,7 @@ def insecables(t):
 def main():
     infos = json.load(open(INFOS, encoding="utf-8"))
     if len(sys.argv) > 1:
-        b = open(sys.argv[1], "rb").read(); infos.update(octets=len(b), sha256=hashlib.sha256(b).hexdigest().upper()); json.dump(infos, open(INFOS, "w", encoding="utf-8"), indent=2); print("version.json à jour")
+        b = open(sys.argv[1], "rb").read(); infos.update(version=re.search(r"<Version>(.+?)</Version>", open(os.path.join(ICI, "..", "src", "Survolt.App", "Survolt.App.csproj"), encoding="utf-8").read())[1], octets=len(b), sha256=hashlib.sha256(b).hexdigest().upper()); json.dump(infos, open(INFOS, "w", encoding="utf-8"), indent=2); print("version.json à jour")
     mo = round(infos["octets"] / 2**20); page = open(os.path.join(ICI, "page.html"), encoding="utf-8").read()
     for i, (langue, sortie, racine) in enumerate((("fr", "index.html", ""), ("en", "en/index.html", "../"))):
         t = re.sub(r"\[\[(.*?)\|\|(.*?)\]\]", lambda m: insecables(m[1]) if i == 0 else m[2], page, flags=re.S)

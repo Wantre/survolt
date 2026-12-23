@@ -53,7 +53,7 @@ Raccourcis : `Ctrl + Alt + S` affiche ou cache Survolt, `Ctrl + Alt + F` montre 
 
 Au bout de quelques jours, un PC s'alourdit : l'explorateur garde des restes, des services prennent sans jamais rendre, Windows approche de la limite de mémoire. Renaissance refait tout ça à neuf, tes applis restent ouvertes. Elle refuse de partir si une copie de fichiers est en cours.
 
-Elle répare aussi une panne que Windows ne signale pas : quand le dictionnaire qui décrit les fichiers s'abîme, l'explorateur n'affiche plus la place libre des disques et trie mal les téléchargements. Normalement, il faut redémarrer.
+Elle répare aussi une panne que Windows ne signale pas : quand le dictionnaire qui décrit les fichiers s'abîme, l'explorateur n'affiche plus la place libre des disques, trie mal les téléchargements, et un dossier ouvert depuis une appli ne s'affiche plus du tout. Normalement, il faut redémarrer. Survolt rend l'ouverture des dossiers tout seul, sans rien fermer, et Renaissance refait le reste.
 
 Le cœur de Windows et les pilotes, eux, ne repartent à neuf qu'avec un vrai redémarrage.
 
