@@ -87,7 +87,7 @@ Mirage et Cadence changent ce que tu vois, et Ronde supprime de vieux fichiers t
 
 ## Mirage
 
-Les autres méthodes attendent l'image suivante du jeu pour fabriquer celle du milieu : c'est plus fluide, mais en retard. Mirage n'attend rien. Il garde la dernière image et la redessine là où elle devrait être à chaque tour d'écran. Le décor, les personnages et ce qui est posé sur l'écran (arme, viseur, compteurs) sont séparés point par point, et chacun suit son propre mouvement. Mirage apprend aussi ta souris : la vue tourne dès que ta main bouge.
+Les autres méthodes attendent l'image suivante du jeu pour fabriquer celle du milieu : c'est plus fluide, mais en retard. Mirage n'attend rien. Il garde la dernière image et la redessine là où elle devrait être à chaque tour d'écran. Le décor, les personnages et ce qui est posé sur l'écran (arme, viseur, compteurs) sont séparés point par point, et chacun suit son propre mouvement. Mirage apprend aussi ta souris : la vue tourne dès que ta main bouge. Il voit aussi bien dans une cave sombre qu'en plein jour, et il se juge lui-même : là où son mouvement n'explique pas mieux que l'image arrêtée, il se retient.
 
 `Ctrl + Alt + M` l'allume ou le coupe en pleine partie, pour comparer. S'il coûte des images au jeu, il s'allège, puis se coupe. Garde-le pour les jeux solo : un anti-triche peut refuser un affichage par-dessus.
 
@@ -106,7 +106,7 @@ Sur un PC fixe à 8 cœurs sous Windows 11, les 22 et 23 décembre 2026 :
 
 - D'un passage à l'autre, le premier écart allait de 2,6 à 3,7 fois. Il est tombé à 1,1 fois quand le PC avait de la marge.
 - En fond, Survolt prend environ 0,2 % du processeur et 20 à 60 Mo de mémoire.
-- **Mirage** : un petit jeu de test à 60 images par seconde passe à 180 à l'écran. Les à-coups de la vue tombent de 7,3 points à 0,7, et la vue suit la main, contre 19 ms de retard pour le jeu seul. Sur l'extrait du site, chaque image affichée colle à 99 % à la vraie, contre 86 % si on répète l'ancienne. En 2560 x 1440 sur une RTX 5060, il prend au plus 1 ms par image du jeu et 0,25 ms par image ajoutée.
+- **Mirage** : un petit jeu de test à 60 images par seconde passe à 180 à l'écran. Les à-coups de la vue tombent de 8,4 points à 0,9, et la vue suit la main à 3 ms près, contre 19 ms de retard pour le jeu seul. Sur l'extrait du site, chaque image affichée colle à 99 % à la vraie, contre 86 % si on répète l'ancienne. En 2560 x 1440 sur une RTX 5060, il prend 1,3 ms par image du jeu et 0,3 ms par image ajoutée. Sur un jeu de test qui occupe toute la carte, le nombre d'images calculées par le jeu n'a pas baissé. Sur huit scènes très agitées tirées d'un vrai moteur de jeu, l'erreur moyenne baisse de 19 % par rapport à l'image répétée (10 % avec la version 3.0.0) : dans une course folle pleine d'explosions, le gain est réel mais modeste.
 - **Métronome** : aucun écart net dans les deux derniers essais. Le bouton « Prouver » refait la mesure chez toi.
 - **Aucun gain de FPS n'est encore prouvé sur un vrai jeu du commerce.** Il dépend du jeu, du PC et de ce qui tourne à côté. « Prouver le gain », sur la fiche d'un jeu, te donne la réponse chez toi.
 

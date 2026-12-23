@@ -14,18 +14,23 @@ public sealed class Meneur(Anticipateur a, int largeur)
     public void Recevoir(double quand, int nombre)
     {
         bool suite = a.Vraies > 0; if (a.EnAttente) Conclure(true); double avant = Tempo.Heure; Tempo.Recevoir(quand, nombre); _hSuite = Tempo.Heure; _nbSuite = Math.Max(1, (int)Math.Round((_hSuite - (_h > 0 ? _h : _hSuite - Tempo.Pas)) / Tempo.Pas)); if (!suite) { _h = _hSuite; a.Arriver(); return; }
-        var prevu = a.Cam.Fois(_nbSuite / (double)_nb); if (Main.Confiance > 0) { var p = Main.A(_h - Main.Retard); var q = Main.A(_hSuite - Main.Retard); double c = Main.ConfianceX, d = Main.ConfianceY; prevu = prevu with { X = prevu.X * (1 - c) + c * Main.Kx * (q.x - p.x), Y = prevu.Y * (1 - d) + d * Main.Ky * (q.y - p.y) }; } a.Arriver(prevu with { Courbure = a.Courbure });
+        var prevu = a.Cam.Fois(_nbSuite / (double)_nb); if (Main.Confiance > 0) { var p = Main.A(_h - Main.Retard); var q = Main.A(_hSuite - Main.Retard); double c = Main.ConfianceX, d = Main.ConfianceY; prevu = prevu with { X = prevu.X * (1 - c) + c * Main.Kx * (q.x - p.x), Y = prevu.Y * (1 - d) + d * Main.Ky * (q.y - p.y) }; } a.Arriver(prevu with { Courbure = a.Courbure }, Math.Min(Main.ConfianceX, Main.ConfianceY));
     }
     /// <summary>La nouvelle image est-elle comprise ? Si oui, elle remplace l'ancienne sans que l'œil le voie.</summary>
     public bool Conclure(bool attendre = false)
     {
-        if (!a.Comprendre(attendre)) return false; double h0 = _h, t = _vu; var (vx, vy) = (_px, _py); _h = _hSuite; _nb = _nbSuite; _neuve = true; if (a.Coupure) { _dx = _dy = 0; _ancre = false; return true; } Main.Apprendre(h0, _h, a.Cam.X, a.Cam.Y, CurseurCache);
+        if (!a.Comprendre(attendre)) return false; double h0 = _h, t = _vu; var (vx, vy) = (_px, _py); _h = _hSuite; _nb = _nbSuite; _neuve = true; if (a.Coupure) { _dx = _dy = 0; _ancre = false; return true; } 
+        // La main n'apprend que des images claires : en pleine course, la caméra est incertaine, et une leçon fausse serait pire que pas de leçon
+        if (a.Suivi >= .45 || !CurseurCache) Main.Apprendre(h0, _h, a.Cam.X, a.Cam.Y, CurseurCache);
         // L'ancre : où regarde vraiment la dernière image, compté depuis la main. Quand la main va vite, un millième de seconde d'irrégularité
         // du jeu vaut plusieurs points : on croit la main. Quand elle est calme, on croit l'image. Le glissement des pas de côté est appris aussi
         _cx += a.Cam.X; _cy += a.Cam.Y; if (Main.Confiance > 0)
         {
-            var m0 = Main.A(h0 - Main.Retard); var m1 = Main.A(_h - Main.Retard); double pas = Math.Max(.1, (_h - h0) / 1e5), px = Main.Kx * (m1.x - m0.x), py = Main.Ky * (m1.y - m0.y); _ax += px + _gx * pas; _ay += py + _gy * pas; double ex = _cx - _ax, ey = _cy - _ay;
-            if (!_ancre || Math.Sqrt(ex * ex + ey * ey) > largeur * .03) { _ax = _cx; _ay = _cy; _gx = _gy = 0; _ancre = true; } else { double bruit = Math.Sqrt(px * px + py * py) / pas * .13, q = .03 + .5 * .25 / (.25 + bruit * bruit); _ax += ex * q; _ay += ey * q; _gx += ex * q * .2 / pas; _gy += ey * q * .2 / pas; }
+            var m0 = Main.A(h0 - Main.Retard); var m1 = Main.A(_h - Main.Retard); double pas = Math.Max(.1, (_h - h0) / 1e5), px = Main.Kx * (m1.x - m0.x), py = Main.Ky * (m1.y - m0.y); double bruit = Math.Sqrt(px * px + py * py) / pas * .13;
+            // Le glissement des pas : ce que l'image a fait et que la main n'explique pas. Un écart net s'apprend tout de suite, une irrégularité d'un millième de seconde non
+            double nx = (a.Cam.X - px) / pas - _gx, ny = (a.Cam.Y - py) / pas - _gy, net = (nx * nx + ny * ny) * pas * pas, k = Math.Clamp(net / (net + 4 * (bruit + .2) * (bruit + .2)), .05, .85); if (_ancre) { _gx += nx * k; _gy += ny * k; }
+            _ax += px + _gx * pas; _ay += py + _gy * pas; double ex = _cx - _ax, ey = _cy - _ay;
+            if (!_ancre || Math.Sqrt(ex * ex + ey * ey) > largeur * .03) { _ax = _cx; _ay = _cy; _gx = _gy = 0; _ancre = true; } else { double q = .03 + .5 * .25 / (.25 + bruit * bruit); _ax += ex * q; _ay += ey * q; }
         }
         else _ancre = false;
         // Ce qui était affiché et ce que la nouvelle image prévoit pour le même instant : la différence se résorbe en douceur

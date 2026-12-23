@@ -86,6 +86,16 @@ public static class Pilote
     [Test("Auto : repos après 5 minutes, jamais en plein jeu")]
     public static void Repos() { T.Egal(Activity.Repos, D(new(), [P(9, "bloc-notes")], 9, 5, idle: 400).Activity); T.Egal(Activity.Bureau, D(new(), [P(9, "bloc-notes")], 9, 60, idle: 400).Activity, "un calcul tourne"); T.Egal(Activity.Jeu, D(new(), [P(9, "jeu")], 9, 5, idle: 400).Activity, "manette"); }
 
+    [Test("Auto : un pic du processeur ne réveille pas le plan d'énergie, un vrai calcul si")]
+    public static void SansHoquet()
+    {
+        AutoPlan Q(AutoPlanner a, double cpu, double t, double idle, string n = "bloc-notes") => D(a, [P(9, n)], 9, cpu, t, idle: idle);
+        var a = new AutoPlanner(); int bascules = 0; var avant = Q(a, 5, 0, 400).Power; T.Egal(PowerMode.Economie, avant); for (int i = 1; i < 600; i++) { var p = Q(a, i % 10 < 3 ? 60 : 8, i, 400 + i).Power; if (p != avant) bascules++; avant = p; } T.Egal(0, bascules, "bascules pour des pics");
+        for (int i = 600; i < 610; i++) avant = Q(a, 70, i, 400 + i).Power; T.Egal(PowerMode.Habituel, avant, "un calcul qui dure"); T.Egal(PowerMode.Habituel, Q(a, 5, 611, 1011).Power, "le calcul vient de finir"); for (int i = 612; i < 645; i++) avant = Q(a, 5, i, 400 + i).Power; T.Egal(PowerMode.Economie, avant, "le calme est revenu");
+        T.Egal(PowerMode.Habituel, Q(a, 5, 646, 0).Power, "tu es revenu : tout de suite");
+        var c = new AutoPlanner(); Q(c, 10, 0, 0, "blender"); bascules = 0; avant = PowerMode.Habituel; for (int i = 1; i < 300; i++) { var p = Q(c, i % 6 < 4 ? 90 : 15, i, 0, "blender").Power; if (p != avant) bascules++; avant = p; } T.Egal(1, bascules, "un rendu par à-coups garde la pleine puissance"); T.Egal(PowerMode.Performance, avant);
+    }
+
     [Test("Exécution : processus réellement déplacé puis rendu à l'identique", Reel = true)]
     public static string Reel()
     {

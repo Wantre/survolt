@@ -17,7 +17,7 @@ public sealed unsafe class Graphique : IDisposable
         Logiciel = logiciel; int niv = 0xb000; Ok(D3D11CreateDevice(carte, carte != 0 ? 0 : logiciel ? 5 : 1, 0, 0x20, &niv, 1, 7, out var d, out _, out var c), "Direct3D 11"); Dev = d; Ctx = c;
         uint* b = stackalloc uint[6] { 128, 2, 4, 0x10000, 0, 0 }; IntPtr o; Ok(((delegate* unmanaged<IntPtr, void*, void*, IntPtr*, int>)T(Dev)[3])(Dev, b, null, &o), "tampon"); _const = o; // dynamique, constantes, écriture
         float* s = stackalloc float[13]; uint* u = (uint*)s; u[0] = 0x15; u[1] = u[2] = u[3] = 3; s[4] = 0; u[5] = 1; u[6] = 1; s[7] = s[8] = s[9] = s[10] = 0; s[11] = 0; s[12] = 0; Ok(((delegate* unmanaged<IntPtr, void*, IntPtr*, int>)T(Dev)[23])(Dev, s, &o), "échantillonneur"); _doux = o;
-        foreach (var n in new[] { "Lumiere", "Moitie", "Chercher", "Accorder", "Extraire", "Semer", "Etendre", "Decouper", "Lisser", "Plein", "Viser", "Peindre", "Copier", "Jeu" })
+        foreach (var n in new[] { "Lumiere", "Moitie", "Relief", "Fonder", "Etaler", "Juger", "Douter", "Chercher", "Accorder", "Extraire", "Semer", "Etendre", "Decouper", "Lisser", "Plein", "Viser", "Peindre", "Copier", "Jeu" })
         {
             using var f = typeof(Graphique).Assembly.GetManifestResourceStream(n + ".cso")!; var a = new byte[f.Length]; f.ReadExactly(a); int rang = n == "Plein" ? 12 : n is "Viser" or "Peindre" or "Copier" or "Jeu" ? 15 : 18; fixed (byte* p = a) Ok(((delegate* unmanaged<IntPtr, void*, nuint, IntPtr, IntPtr*, int>)T(Dev)[rang])(Dev, p, (nuint)a.Length, 0, &o), n); _prog[n] = o;
         }
@@ -40,18 +40,18 @@ public sealed unsafe class Graphique : IDisposable
     /// <summary>Lance un calcul sur toute l'image de sortie.</summary>
     public void Calculer(string prog, Image sortie, int l, int h, params ReadOnlySpan<IntPtr> entrees)
     {
-        IntPtr c = _const, s = _doux, u = sortie.Uav, z = 0; IntPtr* e = stackalloc IntPtr[6]; for (int i = 0; i < 6; i++) e[i] = i < entrees.Length ? entrees[i] : 0; var t = T(Ctx);
+        IntPtr c = _const, s = _doux, u = sortie.Uav, z = 0; IntPtr* e = stackalloc IntPtr[8]; for (int i = 0; i < 8; i++) e[i] = i < entrees.Length ? entrees[i] : 0; var t = T(Ctx);
         ((delegate* unmanaged<IntPtr, IntPtr, IntPtr*, uint, void>)t[69])(Ctx, _prog[prog], null, 0); ((delegate* unmanaged<IntPtr, uint, uint, IntPtr*, void>)t[71])(Ctx, 0, 1, &c); ((delegate* unmanaged<IntPtr, uint, uint, IntPtr*, void>)t[70])(Ctx, 0, 1, &s);
-        ((delegate* unmanaged<IntPtr, uint, uint, IntPtr*, void>)t[67])(Ctx, 0, 6, e); ((delegate* unmanaged<IntPtr, uint, uint, IntPtr*, uint*, void>)t[68])(Ctx, 0, 1, &u, null); ((delegate* unmanaged<IntPtr, uint, uint, uint, void>)t[41])(Ctx, (uint)(l + 7) / 8, (uint)(h + 7) / 8, 1);
-        ((delegate* unmanaged<IntPtr, uint, uint, IntPtr*, uint*, void>)t[68])(Ctx, 0, 1, &z, null); for (int i = 0; i < 6; i++) e[i] = 0; ((delegate* unmanaged<IntPtr, uint, uint, IntPtr*, void>)t[67])(Ctx, 0, 6, e);
+        ((delegate* unmanaged<IntPtr, uint, uint, IntPtr*, void>)t[67])(Ctx, 0, 8, e); ((delegate* unmanaged<IntPtr, uint, uint, IntPtr*, uint*, void>)t[68])(Ctx, 0, 1, &u, null); ((delegate* unmanaged<IntPtr, uint, uint, uint, void>)t[41])(Ctx, (uint)(l + 7) / 8, (uint)(h + 7) / 8, 1);
+        ((delegate* unmanaged<IntPtr, uint, uint, IntPtr*, uint*, void>)t[68])(Ctx, 0, 1, &z, null); for (int i = 0; i < 8; i++) e[i] = 0; ((delegate* unmanaged<IntPtr, uint, uint, IntPtr*, void>)t[67])(Ctx, 0, 8, e);
     }
     /// <summary>Peint toute la cible avec un programme de couleur.</summary>
     public void Peindre(string prog, IntPtr cible, int l, int h, params ReadOnlySpan<IntPtr> entrees)
     {
-        IntPtr c = _const, s = _doux, z = 0; IntPtr* e = stackalloc IntPtr[6]; for (int i = 0; i < 6; i++) e[i] = i < entrees.Length ? entrees[i] : 0; var t = T(Ctx); float* v = stackalloc float[6] { 0, 0, l, h, 0, 1 };
+        IntPtr c = _const, s = _doux, z = 0; IntPtr* e = stackalloc IntPtr[8]; for (int i = 0; i < 8; i++) e[i] = i < entrees.Length ? entrees[i] : 0; var t = T(Ctx); float* v = stackalloc float[6] { 0, 0, l, h, 0, 1 };
         ((delegate* unmanaged<IntPtr, uint, IntPtr*, IntPtr, void>)t[33])(Ctx, 1, &cible, 0); ((delegate* unmanaged<IntPtr, uint, void*, void>)t[44])(Ctx, 1, v); ((delegate* unmanaged<IntPtr, IntPtr, void>)t[17])(Ctx, 0); ((delegate* unmanaged<IntPtr, int, void>)t[24])(Ctx, 4);
         ((delegate* unmanaged<IntPtr, IntPtr, IntPtr*, uint, void>)t[11])(Ctx, _prog["Plein"], null, 0); ((delegate* unmanaged<IntPtr, IntPtr, IntPtr*, uint, void>)t[9])(Ctx, _prog[prog], null, 0); ((delegate* unmanaged<IntPtr, uint, uint, IntPtr*, void>)t[16])(Ctx, 0, 1, &c); ((delegate* unmanaged<IntPtr, uint, uint, IntPtr*, void>)t[10])(Ctx, 0, 1, &s);
-        ((delegate* unmanaged<IntPtr, uint, uint, IntPtr*, void>)t[8])(Ctx, 0, 6, e); ((delegate* unmanaged<IntPtr, uint, uint, void>)t[13])(Ctx, 3, 0); for (int i = 0; i < 6; i++) e[i] = 0; ((delegate* unmanaged<IntPtr, uint, uint, IntPtr*, void>)t[8])(Ctx, 0, 6, e); ((delegate* unmanaged<IntPtr, uint, IntPtr*, IntPtr, void>)t[33])(Ctx, 1, &z, 0);
+        ((delegate* unmanaged<IntPtr, uint, uint, IntPtr*, void>)t[8])(Ctx, 0, 8, e); ((delegate* unmanaged<IntPtr, uint, uint, void>)t[13])(Ctx, 3, 0); for (int i = 0; i < 8; i++) e[i] = 0; ((delegate* unmanaged<IntPtr, uint, uint, IntPtr*, void>)t[8])(Ctx, 0, 8, e); ((delegate* unmanaged<IntPtr, uint, IntPtr*, IntPtr, void>)t[33])(Ctx, 1, &z, 0);
     }
     public void Copier(IntPtr vers, IntPtr de) => ((delegate* unmanaged<IntPtr, IntPtr, IntPtr, void>)T(Ctx)[47])(Ctx, vers, de);
     /// <summary>Copie un morceau : la bordure d'une fenêtre ne fait pas partie du jeu.</summary>

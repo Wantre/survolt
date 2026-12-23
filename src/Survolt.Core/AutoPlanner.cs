@@ -27,6 +27,18 @@ public sealed class AutoPlan
     public string Why = "";
 }
 
+/// <summary>Un état qui ne change d'avis que si la raison dure : un pic d'une seconde ne fait pas basculer le PC.</summary>
+sealed class Tenue(double monter, double lacher)
+{
+    bool _etat, _vu; double _depuis;
+    public bool Suivre(bool oui, bool non, double t)
+    {
+        if (!_vu) { _vu = true; _etat = oui; _depuis = t; return _etat; }
+        if (_etat ? !non : !oui) _depuis = t; else if (t - _depuis >= (_etat ? lacher : monter)) { _etat = !_etat; _depuis = t; }
+        return _etat;
+    }
+}
+
 /// <summary>
 /// Le cerveau du pilote automatique. Il ne touche à rien : il regarde et décide.
 /// C'est ce qui permet de tester chaque décision.
@@ -47,7 +59,7 @@ public sealed class AutoPlanner
     readonly HashSet<(int, long)> _sourdine = [];
     public void OublierSourdine() { lock (_sourdine) _sourdine.Clear(); }
 
-    int _busy, _calm;
+    int _busy, _calm; readonly Tenue _calme = new(30, 4), _effort = new(3, 20); // le repos s'installe en 30 s et se rompt en 4, l'effort arrive en 3 s et s'éteint en 20
     readonly Dictionary<int, int> _hogTicks = new();
     readonly HashSet<int> _braked = new();
     readonly HashSet<int> _recul = new(); // mis en retrait pendant la partie en cours
@@ -97,16 +109,17 @@ public sealed class AutoPlanner
         DetectGame(x, fg);
         plan.GamePid = _gamePid; plan.Game = _game;
 
+        bool calme = _calme.Suivre(x.CpuTotal < 25, x.CpuTotal > 35, x.Now), effort = _effort.Suivre(x.CpuTotal > 40, x.CpuTotal < 30, x.Now);
         plan.Activity =
             _gamePid != 0 ? Activity.Jeu :
-            x.IdleSeconds > IdleAfter && x.CpuTotal < 25 ? Activity.Repos :
+            x.IdleSeconds > IdleAfter && calme ? Activity.Repos :
             fg != null && Browsers.Contains(fg.Name) ? Activity.Navigation :
             fg != null && Creators.Contains(fg.Name) ? Activity.Creation : Activity.Bureau;
 
         plan.Power = !ManagePower ? PowerMode.Habituel : plan.Activity switch
         {
             Activity.Jeu => PowerMode.Performance,
-            Activity.Creation when x.CpuTotal > 40 => PowerMode.Performance,
+            Activity.Creation when effort => PowerMode.Performance,
             Activity.Repos when EcoWhenIdle => PowerMode.Economie,
             _ => PowerMode.Habituel,
         };

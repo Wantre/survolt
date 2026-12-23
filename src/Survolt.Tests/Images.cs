@@ -101,6 +101,21 @@ public static class Images
         using var g = new Graphique(); const int l = 960, h = 540; using var jeu = new PetitJeu(g, l, h); using var a = new Anticipateur(g, l, h); using var c = g.Creer(l, h, Graphique.BGRA, cible: true); for (int i = 0; i < 9; i++) { jeu.Dessiner(1 + i / 60.0, i * .03, 0, 0, true, 2); g.Copier(a.Place.Tex, jeu.Image.Tex); a.Arriver(a.Cam); a.Comprendre(true); }
         T.Vrai(Math.Abs(a.Cam.X + .03 * PetitJeu.Focale * l) < .6, $"caméra {a.Cam.X:0.0}"); a.Peindre(c.Rtv, .5, a.Cam.Fois(.5)); var v = g.Lire(a.TexDerniere, l, h); var m = g.Lire(c.Tex, l, h); int faux = 0, n = 0; for (int y = 430; y < 535; y++) for (int x = 690; x < 720; x++) { int o = (y * l + x) * 4; n++; if (Math.Abs(v[o] - m[o]) > 12) faux++; } T.Vrai(faux < n * .02, $"{faux} points de l'arme déplacés sur {n}"); int bouge = 0; for (int x = 200; x < 600; x++) { int o = (300 * l + x) * 4; if (Math.Abs(v[o + 1] - m[o + 1]) > 6) bouge++; } T.Vrai(bouge > 40, "le décor, lui, avance");
     }
+    /// <summary>Un sol sombre et peu contrasté, une lampe posée sur l'écran qui s'éteint, un compteur. Le sol restait collé à l'écran pour toujours pendant que le reste tournait.</summary>
+    [Test("Mirage : un sol sombre ne reste pas collé à l'écran, le compteur si", Reel = true)]
+    public static string SolSombre()
+    {
+        const int l = 960, h = 540, large = 2400; var r = new Random(4); var sol = new float[large * h]; for (int i = 0; i < 9000; i++) { int x0 = r.Next(large), y0 = r.Next(h), t = r.Next(3, 9); float v = r.Next(-3, 4); for (int y = y0; y < Math.Min(h, y0 + t); y++) for (int x = x0; x < Math.Min(large, x0 + t); x++) sol[y * large + x] = v; }
+        for (int y = 0; y < h; y++) for (int x = 0; x < large; x++) if (y % 90 < 2 || x % 130 < 2) sol[y * large + x] = -9; using var g = new Graphique(); using var a = new Anticipateur(g, l, h); using var env = g.Creer(l, h, Graphique.BGRA); using var c = g.Creer(l, h, Graphique.BGRA, cible: true);
+        bool Compteur(int x, int y) => x is >= 40 and < 200 && y is >= 480 and < 510; byte[] Voir(double pos, bool lampe)
+        {
+            var b = new byte[l * h * 4]; for (int y = 0; y < h; y++) for (int x = 0; x < l; x++) { double q = pos + x; int i = (int)q; double f = q - i, v = 34 + sol[y * large + i] * (1 - f) + sol[y * large + i + 1] * f; if (lampe) v += 90 * Math.Clamp((230 - Math.Sqrt((x - 480.0) * (x - 480) + (y - 270.0) * (y - 270))) / 60, 0, 1); if (Compteur(x, y)) v = x % 20 < 12 ? 210 : 60; int o = (y * l + x) * 4; b[o] = b[o + 1] = b[o + 2] = (byte)v; b[o + 3] = 255; } return b;
+        }
+        double p = 0; for (int i = 0; i < 44; i++) { p = 20 + i * 14.3; g.Envoyer(env, Voir(p, i < 16)); g.Copier(a.Place.Tex, env.Tex); a.Arriver(a.Cam); a.Comprendre(true); }
+        var d = a.Decoupe(); int dl = d.Length > l * h / 2 ? l : l / 2, k = l / dl, colle = 0, n = 0; for (int y = 0; y < h / k; y++) for (int x = 0; x < dl; x++) { int X = x * k, Y = y * k; if (X is >= 10 and < 230 && Y is >= 450) continue; n++; if ((float)d[y * dl + x].fixe > .5f) colle++; }
+        a.Peindre(c.Rtv, .5, a.Cam.Fois(.5)); var m = g.Lire(c.Tex, l, h); var vrai = Voir(p + 7.15, false); int casse = 0, nc = 0; double faux = 0, seul = 0; var avant = Voir(p, false); for (int y = 0; y < h; y++) for (int x = 0; x < l; x++) { int o = (y * l + x) * 4; if (Compteur(x, y)) { nc++; if (Math.Abs(m[o] - vrai[o]) > 12) casse++; } else { faux += Math.Abs(m[o] - vrai[o]); seul += Math.Abs(avant[o] - vrai[o]); } }
+        string dit = $"{100.0 * colle / n:0.0} % du sol collé, compteur abîmé à {100.0 * casse / nc:0.0} %, {seul / faux:0.0} fois plus juste que l'image répétée"; T.Vrai(colle < n * .05, dit); T.Vrai(casse < nc * .02, dit); T.Vrai(faux < seul * .6, dit); return dit;
+    }
     [Test("Cadence : la fréquence se calcule juste, même avec des réveils en retard")]
     public static string Frequence()
     {
