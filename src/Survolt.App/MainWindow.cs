@@ -27,19 +27,21 @@ public sealed class MainWindow : Window
 
     public MainWindow()
     {
-        Title = "Survolt"; Width = 1360; Height = 860; MinWidth = 1120; MinHeight = 700; Background = B("Vide"); WindowStartupLocation = WindowStartupLocation.CenterScreen; UseLayoutRounding = true;
+        Title = "Survolt"; Width = 1360; Height = 860; MinWidth = 1160; MinHeight = 700; Background = B("Vide"); WindowStartupLocation = WindowStartupLocation.CenterScreen; UseLayoutRounding = true;
         TextOptions.SetTextFormattingMode(this, TextFormattingMode.Ideal); TextOptions.SetTextRenderingMode(this, TextRenderingMode.Grayscale);
         try { Icon = BitmapFrame.Create(new Uri("pack://application:,,,/Survolt;component/Assets/survolt.ico")); } catch { Icon = Marque.Bitmap(64); }
         WindowChrome.SetWindowChrome(this, new() { CaptionHeight = Tete, ResizeBorderThickness = new(6), GlassFrameThickness = new(0, 0, 0, 1), CornerRadius = new(0), UseAeroCaptionButtons = false });
         var a = SystemParameters.WorkArea; if (a.Height < Height + 20) Height = Math.Max(MinHeight, a.Height - 20); if (a.Width < Width + 20) Width = Math.Max(MinWidth, a.Width - 20);
 
-        RadioButton Tab(string n) { var id = n.ToLowerInvariant().Replace("é", "e"); var r = Radio(n.ToUpper(), "nav", "Onglet", false, () => Aller(id)); AutomationProperties.SetName(r, n); return Hit(r); }
-        _pages = new() { ["accueil"] = (Tab("Accueil"), () => new Accueil()), ["jeux"] = (Tab("Jeux"), () => new Jeux()), ["optimisations"] = (Tab("Optimisations"), () => new Optimisations()), ["applications"] = (Tab("Applications"), () => new Applications()), ["internet"] = (Tab("Internet"), () => new Internet()), ["fichiers"] = (Tab("Fichiers"), () => new Fichiers()), ["sante"] = (Tab("Santé"), () => new Sante()), ["gains"] = (Tab("Gains"), () => new GainsPage()), ["reglages"] = (null, () => new Reglages()) };
+        RadioButton Tab(string n, string? court = null, string? cle = null) { var id = cle ?? n.ToLowerInvariant().Replace("é", "e").Replace("è", "e"); var r = Radio((court ?? n).ToUpper(), "nav", "Onglet", false, () => Aller(id)); AutomationProperties.SetName(r, n); return Hit(r); }
+        _pages = new() { ["accueil"] = (Tab("Accueil"), () => new Accueil()), ["renaissance"] = (Tab("Renaissance"), () => new PageRenaissance()), ["systemes"] = (Tab("Systèmes"), () => new PageSystemes()), ["jeux"] = (Tab("Jeux"), () => new Jeux()), ["optimisations"] = (Tab("Optimisations"), () => new Optimisations()), ["applications"] = (Tab("Applications", "Applis"), () => new Applications()), ["internet"] = (Tab("Internet"), () => new Internet()), ["fichiers"] = (Tab("Fichiers"), () => new Fichiers()), ["sante"] = (Tab("Diagnostic", null, "sante"), () => new PageDiagnostic()), ["gains"] = (Tab("Gains"), () => new GainsPage()), ["reglages"] = (null, () => new Reglages()) };
         _ordre = _pages.Keys.ToList();
 
         // ---- barre du haut : boîtes légendées, un triangle qui suit
         FrameworkElement Groupe(string l, params string[] ids) { var p = new StackPanel { Orientation = Orientation.Horizontal, Margin = new(5, 0, 5, 0) }; foreach (var i in ids) p.Children.Add(_pages[i].tab!); return new Boite(l, p) { Height = 32, Margin = new(0, 0, 9, 0) }; }
-        var nav = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new(0, 5, 0, 0), Children = { Groupe("Voir", "accueil"), Groupe("Jouer", "jeux"), Groupe("Accélérer", "optimisations", "applications", "internet", "fichiers"), Groupe("Vérifier", "sante", "gains") } };
+        var nav = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center, Margin = new(0, 5, 0, 0), Children = { Groupe("Voir", "accueil"), Groupe("Régénérer", "renaissance", "systemes"), Groupe("Jouer", "jeux"), Groupe("Accélérer", "optimisations", "applications", "internet", "fichiers"), Groupe("Vérifier", "sante", "gains") } };
+        // Fenêtre étroite : le menu rapetisse plutôt que de recouvrir les boutons
+        var serre = new ScaleTransform(1, 1); nav.LayoutTransform = serre; void Serrer() { if (_barre.ActualWidth < 100) return; double large = nav.DesiredSize.Width / serre.ScaleX, k = Math.Round(Math.Clamp((_barre.ActualWidth - 87 - (_admin!.IsVisible ? 214 : 176)) / Math.Max(1, large), .78, 1), 3); if (k != serre.ScaleX) { serre.ScaleX = serre.ScaleY = k; Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => Pointer(false)); } } _barre.SizeChanged += (_, _) => Serrer(); _barre.Loaded += (_, _) => Serrer();
         _logo = new Image { Source = Marque.Logo(), Width = 27, Height = 27, Margin = new(34, 4, 26, 0), VerticalAlignment = VerticalAlignment.Center };
         _admin = Hit(IcoBtn("\uEA18", "Tout débloquer : relance Survolt avec les droits administrateur", () => { if (App.Elever(_curName)) ((App)Application.Current).Fermer(); else Toast("Sans les droits administrateur, certains réglages restent verrouillés."); })); _admin.Visibility = Native.IsAdmin ? Visibility.Collapsed : Visibility.Visible; _admin.Foreground = Scene.Accent;
         _reglages = Hit(IcoBtn("\uE713", "Réglages", () => Aller("reglages"))); var max = Hit(IcoBtn("\uE922", "Agrandir", () => WindowState = WindowState == WindowState.Maximized ? WindowState.Normal : WindowState.Maximized)); var min = Hit(IcoBtn("\uE921", "Réduire", () => WindowState = WindowState.Minimized)); var fermer = Hit(IcoBtn("\uE8BB", "Fermer", Close)); foreach (var b in new[] { min, max, fermer }) b.FontSize = 10;
@@ -63,9 +65,9 @@ public sealed class MainWindow : Window
         PreviewKeyDown += (_, e) =>
         {
             if (!_entree) return;
-            if (e.Key == Key.Escape && _dialog != null) { FermerDialogue(); e.Handled = true; }
+            if (e.Key == Key.Escape && _dialog != null) { Refuser(); e.Handled = true; }
             else if (_dialog != null) return;
-            else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key >= Key.D1 && e.Key <= Key.D8) { Aller(_ordre[e.Key - Key.D1]); e.Handled = true; }
+            else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key >= Key.D0 && e.Key <= Key.D9) { Aller(_ordre[e.Key == Key.D0 ? 9 : e.Key - Key.D1]); e.Handled = true; }
             else if (Keyboard.Modifiers == ModifierKeys.Control && e.Key == Key.F) { Aller("fichiers:recherche"); e.Handled = true; }
         };
         _root.LayoutTransform = _zoom; SizeChanged += (_, _) => { Grandir(); Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => Pointer(false)); }; _barre.Opacity = _pied.Opacity = 0;
@@ -115,7 +117,7 @@ public sealed class MainWindow : Window
         foreach (var x in _pages) if (x.Value.tab is { } t) t.IsChecked = x.Key == id;
         if (!_made.TryGetValue(id, out var c)) _made[id] = c = p.make();
         Partir(_vue, sens); if (c.Parent is Border b) b.Child = null; _vue = new Border { Child = c }; _hote.Children.Add(_vue); _cur = (IPage)c;
-        Scene.Crans(0, 0); Scene.Anneaux(); if (id != "accueil") Scene.Aller(Lieux.Pages[id], sens * .17, premiere ? 1.3 : .95);
+        Scene.Crans(0, 0); Scene.Anneaux(); if (Lieux.Pages.TryGetValue(id, out var lieu)) Scene.Aller(lieu, sens * .17, premiere ? 1.3 : .95);
         if (c is Planche pl) pl.Arc.Entrer(sens);
         _cur.Ouvrir(arg); if (chrono != null) { var a = chrono.ElapsedMilliseconds; Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => Log.Write($"Passage {id} : {a} ms puis {chrono.ElapsedMilliseconds} ms")); } Dispatcher.BeginInvoke(DispatcherPriority.Loaded, () => Pointer(!premiere));
     }
@@ -158,16 +160,17 @@ public sealed class MainWindow : Window
     }
 
     /// <summary>Question posée sur une bande blanche qui traverse la fenêtre. « corps » est un texte ou un élément à l'encre.</summary>
-    public void Dialogue(string titre, object corps, string? oui, Action? act, string non = "Annuler", bool danger = false)
+    public void Dialogue(string titre, object corps, string? oui, Action? act, string non = "Annuler", bool danger = false, Action? refus = null)
     {
-        FermerDialogue(); var ok = oui == null ? null : Btn(oui, () => { FermerDialogue(); act?.Invoke(); }, "PrimaireEncre"); if (danger && ok != null) { ok.Background = B("Grave"); ok.Foreground = B("Encre"); }
-        var close = Btn(non, FermerDialogue, "SecondaireEncre"); var texte = corps as UIElement ?? T((string)corps, "Corps", "EncreDouce", 15);
+        FermerDialogue(); _refus = refus; var ok = oui == null ? null : Btn(oui, () => { FermerDialogue(); act?.Invoke(); }, "PrimaireEncre"); if (danger && ok != null) { ok.Background = B("Grave"); ok.Foreground = B("Encre"); }
+        var close = Btn(non, Refuser, "SecondaireEncre"); var texte = corps as UIElement ?? T((string)corps, "Corps", "EncreDouce", 15);
         var bande = new Border { Background = B("Glace"), VerticalAlignment = VerticalAlignment.Center, Child = Rows("auto auto auto", 0, T(titre, "Phrase", "Encre", 31), new Border { Child = Scroll(texte), MaxHeight = 330, Margin = new(0, 12, 0, 26) }, H(12, ok, close)).Al(HorizontalAlignment.Center).W(640) }; bande.Padding = new(0, 38, 0, 40);
         _dialog = new Grid { Background = new SolidColorBrush(Color.FromArgb(0xB4, 2, 3, 6)), Children = { bande } }; WindowChrome.SetIsHitTestVisibleInChrome(_dialog, true); KeyboardNavigation.SetTabNavigation(_dialog, KeyboardNavigationMode.Cycle); KeyboardNavigation.SetControlTabNavigation(_dialog, KeyboardNavigationMode.Cycle);
         foreach (var e in new UIElement[] { _hote, _barre, _pied }) e.IsEnabled = false; _root.Children.Add(_dialog);
         if (!Scene.Immobile) { _dialog.BeginAnimation(OpacityProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(180))); bande.RenderTransformOrigin = new(0, .5); var s = new ScaleTransform(1, 1); bande.RenderTransform = s; s.BeginAnimation(ScaleTransform.ScaleXProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(420)) { EasingFunction = new QuinticEase { EasingMode = EasingMode.EaseOut } }); ((FrameworkElement)bande.Child).Rg(3); }
         Dispatcher.BeginInvoke(DispatcherPriority.Input, () => (danger ? close : ok ?? close).Focus());
     }
+    Action? _refus; void Refuser() { var r = _refus; FermerDialogue(); r?.Invoke(); }
     public void FermerDialogue() { if (_dialog == null) return; _root.Children.Remove(_dialog); _dialog = null; foreach (var e in new UIElement[] { _hote, _barre, _pied }) e.IsEnabled = true; }
 
     /// <summary>Exécute un réglage et traduit tout échec en phrase utile.</summary>
@@ -182,7 +185,8 @@ public sealed class MainWindow : Window
     public static void Suivre(string? action)
     {
         if (string.IsNullOrEmpty(action)) return;
-        if (action.StartsWith("page:")) App.Fenetre.Aller(action[5..]);
+        if (action == "admin") App.Fenetre.DemanderAdmin();
+        else if (action.StartsWith("page:")) App.Fenetre.Aller(action[5..]);
         else if (action.StartsWith("run:")) Shell.Open(action[4..]);
         else if (action == "nvidia") { var p = @"C:\Program Files\NVIDIA Corporation\NVIDIA App\CEF\NVIDIA App.exe"; if (File.Exists(p)) Shell.OpenAsUser(p); else Shell.OpenAsUser("https://www.nvidia.com/fr-fr/software/nvidia-app/"); }
         else Shell.OpenAsUser(action);

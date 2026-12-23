@@ -169,7 +169,7 @@ public static class Startup
             {
                 try
                 {
-                    string name = t.Name;
+                    string name = t.Name; if (name == Installation.Tache) continue;
                     dynamic def = t.Definition; bool logon = false;
                     foreach (dynamic tr in def.Triggers) if ((int)tr.Type is 8 or 9) logon = true;
                     if (!logon) continue;
@@ -181,16 +181,4 @@ public static class Startup
         }
         return res;
     }
-}
-
-/// <summary>
-/// Lancement de Survolt avec Windows, sans droits administrateur : le pilote automatique n'en a pas besoin,
-/// et un programme portable qui démarrerait seul en administrateur serait une porte ouverte aux virus.
-/// </summary>
-public static class SelfStart
-{
-    const string Run = @"HKCU\Software\Microsoft\Windows\CurrentVersion\Run";
-    public static string Command => $"\"{Environment.ProcessPath}\" --reduit";
-    public static bool Enabled => string.Equals(Reg.Text(Run, "Survolt"), Command, StringComparison.OrdinalIgnoreCase);
-    public static void Set(bool on) => Reg.Write(Run, "Survolt", on ? RegData.Sz(Command) : null);
 }

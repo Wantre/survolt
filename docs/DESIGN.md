@@ -40,10 +40,17 @@ Ton PC est un astre, Survolt est la station qui l'observe. Toute l'appli est **u
 - La scène s'arrête dès que la fenêtre n'est plus devant : elle ne coûte rien pendant un jeu.
 - Si Windows est réglé sans animations, tout devient instantané.
 
+## Les écrans ajoutés en version 2
+
+- **Renaissance** : l'usure est la nuit. La planète entière est à droite, presque éclipsée quand le PC est à bout, en plein jour quand il est neuf. Chaque étape terminée avance le soleil.
+- **Systèmes** : chaque nom est écrit en Survolt Bloc, l'effet d'abord, le moyen ensuite, un chiffre vivant et un levier. La vitrine de Mirage est calculée en direct, jamais filmée.
+- **Diagnostic** (version 3) : l'arc de la planète porte la note, un trait par point gagné. Chaque domaine tient sur une ligne : son nom en Survolt Bloc, ce qu'il faut savoir, sa note.
+- **Installer** (version 3) : la même planète, encore dans la nuit. Cinq leviers, un bouton, rien d'autre.
+
 ## Fabrication
 
-`design\police.py` dessine les deux polices, `design\planete.py` calcule la carte de la planète et le grain, `design\scene.hlsl` éclaire la planète et `design\bichromie.hlsl` passe les images de jeux en deux tons (compilés avec `fxc`, profils `ps_3_0` et `ps_2_0`). `design\affiches.py` peint les jeux inventés que l'on voit sur le site. Tout est calculé ou dessiné : aucune image ne vient d'ailleurs.
+`design\police.py` dessine les deux polices, `design\planete.py` calcule la carte de la planète et le grain, `design\scene.hlsl` éclaire la planète et `design\bichromie.hlsl` passe les images de jeux en deux tons (compilés avec `fxc`, profils `ps_3_0` et `ps_2_0`). `design\mirage.hlsl` contient le calcul de Mirage (compilé par `design\mirage.bat`, profil 5.0). `design\affiches.py` peint les jeux inventés que l'on voit sur le site. Tout est calculé ou dessiné : aucune image ne vient d'ailleurs.
 
 ## Le site
 
-Il reprend la même scène : le shader de l'appli, porté en WebGL dans `site/public/scene.js`. Faire défiler la page joue le rôle des menus et déplace la caméra. Les anneaux du haut affichent le PC du visiteur, lu par son navigateur et envoyé nulle part.
+Il reprend la même scène : le shader de l'appli, porté en WebGL dans `site/public/scene.js`. Faire défiler la page joue le rôle des menus et déplace la caméra. La comparaison de Mirage est une vraie sortie du calcul, enregistrée : à gauche les images du jeu, à droite celles de Mirage. Les anneaux du haut affichent le PC du visiteur, lu par son navigateur et envoyé nulle part.

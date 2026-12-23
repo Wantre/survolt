@@ -47,6 +47,9 @@ public static unsafe class Nvml
     [DllImport("nvml.dll")] static extern int nvmlDeviceGetName(IntPtr d, byte* s, uint n);
     [DllImport("nvml.dll")] static extern int nvmlDeviceGetUtilizationRates(IntPtr d, out ulong u);
     [DllImport("nvml.dll")] static extern int nvmlDeviceGetTemperature(IntPtr d, int sensor, out uint t);
+    [DllImport("nvml.dll")] static extern int nvmlDeviceGetTemperatureThreshold(IntPtr d, int type, out uint t);
+    /// <summary>Température à laquelle la carte commence à se retenir. 0 : inconnue.</summary>
+    public static double Seuil() => Available && nvmlDeviceGetTemperatureThreshold(_dev, 1, out var t) == 0 && t is > 50 and < 130 ? t : 0;
     [DllImport("nvml.dll")] static extern int nvmlDeviceGetClockInfo(IntPtr d, int type, out uint mhz);
     [DllImport("nvml.dll")] static extern int nvmlDeviceGetMaxClockInfo(IntPtr d, int type, out uint mhz);
     [DllImport("nvml.dll")] static extern int nvmlDeviceGetPowerUsage(IntPtr d, out uint mw);
@@ -108,6 +111,8 @@ public sealed class Sample
 {
     public DateTime When;
     public double Cpu, CpuMaxCore, CpuMhz, Dpc;
+    /// <summary>Part de sa vitesse que le processeur a le droit d'atteindre, en %. En dessous de 100, la chaleur ou l'alimentation le retient. 0 : inconnu.</summary>
+    public double CpuLimite;
     public double[] Cores = [];
     public GpuSample Gpu;
     public long RamTotal, RamUsed, RamFree;
@@ -139,6 +144,7 @@ public sealed unsafe class SystemMonitor : IDisposable
         _ouvert = Task.Run(() =>
         {
             _pdh.Add("perf", @"\Processor Information(_Total)\% Processor Performance");
+            _pdh.Add("limite", @"\Processor Information(_Total)\% Performance Limit");
             _pdh.Add("disk", @"\PhysicalDisk(_Total)\% Idle Time");
             _pdh.Add("diskb", @"\PhysicalDisk(_Total)\Disk Bytes/sec");
             _pdh.Add("diskl", @"\PhysicalDisk(_Total)\Avg. Disk sec/Transfer");
@@ -174,7 +180,7 @@ public sealed unsafe class SystemMonitor : IDisposable
     {
         var s = new Sample { When = DateTime.Now };
         ReadCpu(s);
-        s.CpuMhz = _baseMhz; bool pdh = _ouvert.IsCompleted; if (pdh) { _pdh.Collect(); s.CpuMhz = _baseMhz * _pdh.Get("perf", 100) / 100;
+        s.CpuMhz = _baseMhz; bool pdh = _ouvert.IsCompleted; if (pdh) { _pdh.Collect(); s.CpuMhz = _baseMhz * _pdh.Get("perf", 100) / 100; s.CpuLimite = _pdh.Get("limite");
         s.DiskPct = Math.Clamp(100 - _pdh.Get("disk", 100), 0, 100);
         s.DiskBytes = _pdh.Get("diskb");
         s.DiskLatencyMs = _pdh.Get("diskl") * 1000;

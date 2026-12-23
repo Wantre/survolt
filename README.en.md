@@ -2,7 +2,7 @@
 
 **Your PC gives everything to what you are doing right now. And every gain is measured, not promised.**
 
-Survolt is a free, portable Windows app. Its autopilot watches what you do every second and moves aside whatever gets in your way: in a game, on the web or when the PC chokes. **The app itself only speaks French for now.**
+Survolt is a free Windows app that installs in one click and updates itself. Its autopilot watches what you do every second and moves aside whatever gets in your way: in a game, on the web or when the PC chokes. **The app itself only speaks French for now.**
 
 ### [Visit the site](https://wantre.github.io/survolt/en/) &nbsp; [Download Survolt.exe](https://github.com/Wantre/survolt/releases/latest/download/Survolt.exe) &nbsp; [Français](README.md)
 
@@ -11,50 +11,104 @@ Survolt is a free, portable Windows app. Its autopilot watches what you do every
 | | |
 |---|---|
 | ![Home: the state of the PC in one word](site/public/images/accueil-1720.webp) | ![Games: real FPS and what holds them back](site/public/images/jeux-1720.webp) |
-| ![Apps: what is taking the power](site/public/images/applications-1720.webp) | ![Gains: before and after, measured](site/public/images/gains-1720.webp) |
+| ![Renaissance: the PC made like new without turning it off](site/public/images/renaissance-1720.webp) | ![Systems: the Mirage demo](site/public/images/systemes-1720.webp) |
+| ![Checkup: twelve areas scored out of 100](site/public/images/sante-1720.webp) | ![Gains: before and after, measured](site/public/images/gains-1720.webp) |
 
 The programs, games and numbers in these pictures are examples.
 
 ## Install
 
-1. [Download Survolt.exe](https://github.com/Wantre/survolt/releases/latest/download/Survolt.exe) and put it in a folder of its own, where it keeps its data.
+1. [Download Survolt.exe](https://github.com/Wantre/survolt/releases/latest/download/Survolt.exe). The same file installs it and runs it.
 2. Open it. Windows may say “Windows protected your PC”, because the file has no paid signature. First compare its fingerprint with the one on the [release page](https://github.com/Wantre/survolt/releases/latest):
    ```powershell
    Get-FileHash .\Survolt.exe
    ```
    If it matches, choose “More info”, then “Run anyway”.
-3. Click “Survolter mon PC”. Restart, then go to Gains and measure again: the real difference shows up.
+3. Click “Installer”. The first time it opens, Survolt examines your PC, times it, applies settings step by step and times it again. Anything that slows it down is undone at once.
 
-Windows also asks for administrator rights, to change system settings and read FPS. If you decline, the rest works.
+Would you rather not install anything? Choose “M'en servir sans installer”: everything then stays in its folder.
+
+**Administrator rights.** They are used to change system settings and read FPS. Once installed, Survolt only asks once: a Windows task then opens it with its rights, in your session only. If you decline, the rest works.
+
+**Updates.** Survolt checks this page four times a day. It downloads the new version, compares its fingerprint with the published one, tries it, then puts it in place while you are idle. If it does not start, the old one comes back on its own. You can turn all of this off in Réglages.
 
 ## What it does
 
 | Screen | What it is for |
 |---|---|
 | Accueil (home) | The state of the PC in one word, four gauges, things to fix |
+| Renaissance | The effect of a restart without turning the PC off, measured before and after |
+| Systèmes (systems) | The 21 home made systems, a switch for each and a proof when one is possible |
 | Jeux (games) | Steam, Epic, GOG, Xbox, Riot, Roblox and Minecraft found automatically, real FPS, per game boost, proof of the gain mid game |
 | Optimisations (settings) | 28 Windows settings, each with its effect, its cost and a switch to undo it |
 | Applications (apps) | What is running, what starts with Windows, your own rules |
 | Internet | Browsers, DNS, page opening times |
 | Fichiers (files) | Instant search, cleanup, 100 biggest files |
-| Santé (health) | What slows or damages the PC, with the fix, and six repairs |
+| Diagnostic (checkup) | Twelve areas scored out of 100, settings applied step by step and timed, a black box of the last 30 days, six repairs |
 | Gains | Before and after, overloaded PC, in game |
 
-Shortcuts: `Ctrl + Alt + S` shows or hides Survolt, `Ctrl + Alt + F` shows FPS over the game, `Ctrl + F` searches for a file.
+Shortcuts: `Ctrl + Alt + S` shows or hides Survolt, `Ctrl + Alt + F` shows FPS over the game, `Ctrl + Alt + M` turns Mirage on or off, `Ctrl + F` searches for a file.
+
+## Renaissance
+
+After a few days, a PC gets heavy: File Explorer holds on to leftovers, services take and never give back, Windows gets close to its memory limit. Renaissance renews all of that while your apps stay open. It refuses to start if a file copy is running.
+
+It also repairs a fault Windows never reports: when the dictionary describing files gets damaged, File Explorer no longer shows the free space on drives and sorts downloads badly. Normally that takes a restart.
+
+The core of Windows and the drivers only start afresh with a real restart.
+
+## The 21 systems
+
+| | | |
+|---|---|---|
+| Power | **Aiguillage** (switchyard) | The graphics card and the drive serve the game first |
+| | **Tremplin** (springboard) | What you open goes first for ten seconds if the PC is loaded |
+| | **Boussole** (compass) | Times every core and puts background apps on the slower side |
+| | **Chercheur** (researcher) | Tries one lever at a time while you play, and only keeps what is proven |
+| | **Réserve** (reserve) | Copies your latest games from a slow drive into free memory |
+| Memory | **Digue** (dam) | Grows the page file before Windows refuses memory |
+| | **Marée** (tide) | Sleeping apps give their memory back when it runs short |
+| | **Fusion** (merge) | Merges identical pieces of memory during your breaks |
+| | **Spectres** (ghosts) | Finds the programs and services that never close anything |
+| Smoothness | **Métronome** (metronome) | Hidden programs no longer speed up the Windows clock |
+| | **Prélude** (prelude) | Learns your habits and readies the next app |
+| Pictures | **Mirage** | Shows more pictures than the game computes, without waiting for the game |
+| | **Cadence** | Keeps your screens at their top refresh rate, and can try higher with an NVIDIA card |
+| | **Trêve** (truce) | Windows upkeep goes behind the game |
+| Guardians | **Sismographe** (seismograph) | Names the culprit behind every micro-freeze |
+| | **Écho** (echo) | Tells File Explorer as soon as a download is there |
+| | **Vigie** (lookout) | Says when a drive will be full, and what is filling it |
+| | **Sonar** | Says whether lag comes from your PC, your router or the Internet |
+| | **Souffle** (breath) | Sees the graphics card run a little hotter each week, before it fails |
+| | **Douane** (customs) | Announces every new program that starts with Windows |
+| | **Ronde** (rounds) | Clears old leftovers and looks after the SSD while you are away |
+
+Mirage and Cadence change what you see, and Ronde deletes old temporary files, so these three stay off until you turn them on. The installer offers you Ronde.
+
+## Mirage
+
+Other methods wait for the game's next picture to build the one in between: smoother, but late. Mirage waits for nothing. It keeps the last picture and redraws it where it should be at every screen refresh. The scenery, the characters and whatever sits on the screen (weapon, crosshair, counters) are separated pixel by pixel, and each follows its own motion. Mirage also learns your mouse: the view turns as soon as your hand moves.
+
+`Ctrl + Alt + M` turns it on or off mid game, so you can compare. If it costs the game any frames, it lightens up, then turns itself off. Keep it for single player games: an anti-cheat may refuse an overlay.
 
 ## What was measured
 
-On an 8 core desktop PC running Windows 11, on 22 December 2026:
+On an 8 core desktop PC running Windows 11, on 22 and 23 December 2026:
 
 | | Without | With |
 |---|---|---|
 | Power for the app in use, with two hungry programs behind it | 2,295 M/s | 5,954 M/s |
 | Reaction delay, same situation | 51 ms | 25 ms |
 | Searching 5.75 million files | over 24.7 s | 11 ms |
+| A small test game next to a heavy render | 199 pictures/s | 393 pictures/s |
+| Opening a program on a swamped PC | 813 ms | 270 ms |
+| Reading 7.9 GB of a game on a hard drive again | 105 s | 1.8 s |
 
 - From one run to the next, the first gap ranged from 2.6 to 3.7 times. It fell to 1.1 times when the PC had room to spare.
-- In the background, Survolt uses 0.06% of the processor and 15 to 39 MB of memory.
-- **No FPS gain has been proven yet.** It depends on the game and the PC. “Prouver le gain”, on a game's page, gives you the answer on yours.
+- In the background, Survolt uses about 0.2% of the processor and 20 to 60 MB of memory.
+- **Mirage**: a small test game running at 60 pictures a second reaches 180 on screen. Jolts in the view drop from 7.3 pixels to 0.7, and the view follows the hand, against 19 ms of delay for the game alone. On the site's clip, every picture shown matches the true one at 99%, against 86% when repeating the old one. At 2560 x 1440 on an RTX 5060, it takes at most 1 ms per game picture and 0.25 ms per added one.
+- **Métronome**: no clear difference in the last two runs. The “Prouver” button measures it again on your PC.
+- **No FPS gain has been proven on a real commercial game yet.** It depends on the game, the PC and what runs next to it. “Prouver le gain”, on a game's page, gives you the answer on yours.
 
 ## What it refuses to do
 
@@ -64,17 +118,27 @@ Every original value is written down before it changes. “Remettre le PC comme 
 
 ## Privacy
 
-No account, no ads, no statistics. Survolt only connects when you start a measurement, to the sites and DNS servers it times. Your settings and measurements stay in the `Survolt-donnees` folder, next to the program.
+No account, no ads, no statistics. Survolt connects in three cases:
+
+- to GitHub, four times a day, to know whether a new version exists. One switch turns that off;
+- to your router and a public server (1.1.1.1), to measure the connection during a checkup, and during your games if Sonar is on;
+- to the sites and DNS servers you ask it to time.
+
+Your settings and measurements stay on your PC: in your Windows profile (`%LOCALAPPDATA%\Survolt`) if it is installed, otherwise in `Survolt-donnees`, next to the program.
 
 ## Known limits
 
 - Really tested on one PC only: a desktop with an AMD processor and an NVIDIA card. The display without an NVIDIA card was checked, but not on a real AMD or Intel card, nor on a laptop. [Your feedback](https://github.com/Wantre/survolt/issues) is precious.
+- This version of Mirage has not been tried on real commercial games yet, and a few pixels may shimmer around things that move very fast.
+- Trying a refresh rate above the advertised one has not been done on a real screen yet. Survolt goes back on its own after 15 seconds without an answer.
 - The app only speaks French.
 - Do not run two optimizers at once: they undo each other.
 
 ## Remove it
 
-Click “Remettre le PC comme avant”, quit Survolt from its icon near the clock, then delete its folder.
+Installed: uninstall it from Windows' app list. It offers to restore your original settings and erase its data.
+
+Not installed: click “Remettre le PC comme avant”, quit Survolt from its icon near the clock, then delete its folder.
 
 ## Build
 

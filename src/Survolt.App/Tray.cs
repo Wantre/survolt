@@ -33,7 +33,7 @@ public sealed class Tray : IDisposable
     {
         _w = new HwndSource(new HwndSourceParameters("SurvoltTray") { Width = 0, Height = 0, WindowStyle = 0 }); _w.AddHook(Hook);
         _on = Icon(true); _off = Icon(false); Send(0);
-        RaccourciFenetre = RegisterHotKey(_w.Handle, 1, 0x4003, 'S'); RaccourciMini = RegisterHotKey(_w.Handle, 2, 0x4003, 'F'); // Ctrl+Alt
+        RaccourciFenetre = RegisterHotKey(_w.Handle, 1, 0x4003, 'S'); RaccourciMini = RegisterHotKey(_w.Handle, 2, 0x4003, 'F'); RegisterHotKey(_w.Handle, 3, 0x4003, 'M'); // Ctrl+Alt
     }
 
     static IntPtr Icon(bool on)
@@ -61,7 +61,7 @@ public sealed class Tray : IDisposable
     IntPtr Hook(IntPtr h, int msg, IntPtr w, IntPtr l, ref bool handled)
     {
         if ((uint)msg == _restart) Send(0); // l'explorateur a redémarré : on remet l'icône
-        else if (msg == 0x312) { if (w == 1) { if (App.Fenetre.IsVisible && App.Fenetre.IsActive) App.Fenetre.Reduire(); else App.Fenetre.Montrer(); } else ((App)Application.Current).BasculerMini(); }
+        else if (msg == 0x312) { if (w == 1) { if (App.Fenetre.IsVisible && App.Fenetre.IsActive) App.Fenetre.Reduire(); else App.Fenetre.Montrer(); } else if (w == 3) { var s = App.Moteur.Systemes; s.Regler("mirage", !s.Actif("mirage")); App.Moteur.Say(s.Actif("mirage") ? "Mirage allumé" : "Mirage coupé"); } else ((App)Application.Current).BasculerMini(); }
         else if (msg == 0x8001) switch ((int)l & 0xFFFF) { case 0x202: App.Fenetre.Montrer(); break; case 0x205: Menu(); break; }
         return IntPtr.Zero;
     }
@@ -77,5 +77,5 @@ public sealed class Tray : IDisposable
         SetForegroundWindow(_w.Handle); c.IsOpen = true;
     }
 
-    public void Dispose() { UnregisterHotKey(_w.Handle, 1); UnregisterHotKey(_w.Handle, 2); Send(2); DestroyIcon(_on); DestroyIcon(_off); _w.Dispose(); }
+    public void Dispose() { UnregisterHotKey(_w.Handle, 1); UnregisterHotKey(_w.Handle, 2); UnregisterHotKey(_w.Handle, 3); Send(2); DestroyIcon(_on); DestroyIcon(_off); _w.Dispose(); }
 }

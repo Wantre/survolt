@@ -57,11 +57,11 @@ public sealed class Accueil : UserControl, IPage
 
     void Actions()
     {
-        var der = _m.Games.All.Where(g => !g.Masque && g.Dernier != null).MaxBy(g => g.Dernier); var sig = $"{_pending}{der?.Id}"; if (sig == _sigAct) return; _sigAct = sig; _actions.Children.Clear();
+        var der = _m.Games.All.Where(g => !g.Masque && g.Dernier != null).MaxBy(g => g.Dernier); int usure = _m.Systemes.CalculerUsure().Note; bool use = usure >= 45; var sig = $"{_pending}{der?.Id}{use}"; if (sig == _sigAct) return; _sigAct = sig; _actions.Children.Clear();
         void Suite(Button b) { b.Margin = new(_actions.Children.Count > 0 ? 14 : 0, 0, 0, 0); _actions.Children.Add(b); }
         if (_pending > 0) { Suite(Btn("Survolter mon PC", Survolter, "Primaire")); Suite(Btn(_pending == 1 ? "Voir le réglage proposé" : $"Voir les {_pending} réglages proposés", () => App.Fenetre.Aller("optimisations"))); }
         else Suite(Btn("Mesurer mon PC", () => App.Fenetre.Aller("gains"), "Primaire"));
-        if (der != null) Suite(Btn("Reprendre " + (der.Nom.Length > 22 ? der.Nom[..20].TrimEnd() + "…" : der.Nom), () => Jeux.Lancer(der)));
+        if (use) Suite(Btn("Remettre à neuf", () => App.Fenetre.Aller("renaissance")).Tip("Ton PC a besoin d'un coup de neuf : Renaissance le fait sans redémarrer")); else if (der != null) Suite(Btn("Reprendre " + (der.Nom.Length > 22 ? der.Nom[..20].TrimEnd() + "…" : der.Nom), () => Jeux.Lancer(der)));
     }
 
     void Survolter()

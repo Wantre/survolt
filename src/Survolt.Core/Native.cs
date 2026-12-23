@@ -35,6 +35,8 @@ public static unsafe partial class Native
     public const int ProcessMemoryPriority = 0;
     public const int ProcessPowerThrottling = 4;
     public const uint THROTTLE_EXECUTION_SPEED = 0x1;
+    /// <summary>Le programme ne peut plus accélérer l'horloge de Windows.</summary>
+    public const uint THROTTLE_TIMER = 0x4;
 
     [DllImport("kernel32.dll", SetLastError = true)] public static extern bool SetProcessInformation(IntPtr h, int cls, void* info, uint size);
     [DllImport("kernel32.dll", SetLastError = true)] public static extern bool GetProcessInformation(IntPtr h, int cls, void* info, uint size);

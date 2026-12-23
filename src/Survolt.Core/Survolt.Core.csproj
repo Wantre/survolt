@@ -13,7 +13,9 @@
     <NoWarn>$(NoWarn);CA1416</NoWarn>
   </PropertyGroup>
   <ItemGroup>
+    <InternalsVisibleTo Include="Survolt.Tests" />
     <Using Include="System.IO" />
     <Using Include="System.Net.Http" />
+    <EmbeddedResource Include="Mirage\*.cso" LogicalName="%(Filename)%(Extension)" />
   </ItemGroup>
 </Project>

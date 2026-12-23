@@ -37,7 +37,8 @@
   }
   const etats = JSON.parse($('#etats').textContent); let etat = 'accueil';
   const charge = () => etats[etat].v.map((v, i) => ({ nom: [T[0], T[1], T[4], T[5]][i], valeur: `${v}${francais ? ' ' : ''}%`, part: v / 100 }));
-  function montrer(m) { if (m === mode) return; mode = m; zone.classList.toggle('la', !!m && S.anneaux()); if (m === 'chez') jauges(chez.length ? chez : [null, null, null, null]); else if (m === 'pilote') jauges(charge()); }
+  let usure = .72; const fatigue = () => [null, null, null, { nom: francais ? 'Usure' : 'Wear', valeur: `${Math.round(usure * 100)}${francais ? ' ' : ''}%`, part: usure }];
+  function montrer(m) { if (m === mode) return; mode = m; zone.classList.toggle('la', !!m && S.anneaux()); if (m === 'usure') jauges(fatigue()); else if (m === 'chez') jauges(chez.length ? chez : [null, null, null, null]); else if (m === 'pilote') jauges(charge()); }
 
   // ---------------- le pilote : quatre situations à essayer ----------------
   function choisir(n, anime = true) {
@@ -45,13 +46,35 @@
   }
   $$('[data-etat]').forEach(b => b.addEventListener('click', () => choisir(b.dataset.etat))); choisir('accueil', false);
 
+  // ---------------- renaissance : on la joue, étape par étape ----------------
+  const mot = $('#usure'), partieR = $('#renaissance'), renaitre = $('#renaitre'), etapes = $$('.mue li').map(l => ({ l, t: $('span', l), avant: $('span', l).textContent }));
+  function vieillir(u, pose) { usure = u; partieR.dataset.pose = pose; if (mode === 'usure') jauges(fatigue()); S.aller(pose, 2.2); }
+  renaitre.addEventListener('click', async () => {
+    renaitre.disabled = true; etapes.forEach(e => { e.l.className = ''; e.t.textContent = e.avant; }); if (partieR.dataset.pose === 'neuf') { vieillir(.72, 'use'); assembler(mot, mot.dataset.use); await new Promise(f => setTimeout(f, 1100)); } assembler(mot, mot.dataset.pendant); const pas = immobile() ? 60 : 480;
+    for (const [i, e] of etapes.entries()) { e.l.className = 'cours'; if (i === 1) vieillir(.55, 'neuf'); await new Promise(f => setTimeout(f, pas)); e.l.className = 'fait'; e.t.textContent = e.l.dataset.apres; usure = .72 - .09 * (i + 1); if (mode === 'usure') jauges(fatigue()); }
+    vieillir(.08, 'neuf'); assembler(mot, mot.dataset.neuf); renaitre.textContent = renaitre.dataset.encore; renaitre.disabled = false;
+  });
+
+  // ---------------- mirage : une vidéo double, coupée par la ligne ----------------
+  {
+    const boite = $('.compare'), v = $('video', boite), t = $('canvas', boite), x = t.getContext('2d'), curseur = $('input', boite), bouton = $('.lecteur', boite); let visible = false, stop = immobile(), arme = false, touche = false, depart = 0; v.controls = false;
+    const part = () => { const m = 22 / boite.clientWidth; return m + curseur.value / 100 * (1 - 2 * m); };
+    function peindre() { const p = part(); boite.style.setProperty('--x', p * 100 + '%'); if (v.readyState < 2) return; const c = Math.round(p * 960); if (c > 0) x.drawImage(v, 0, 0, c, 540, 0, 0, c, 540); if (c < 960) x.drawImage(v, 960 + c, 0, 960 - c, 540, c, 0, 960 - c, 540); }
+    // Sans intervention, la ligne balaie doucement une fois pour montrer qu'elle se déplace
+    function image(h) { arme = false; if (!touche && depart && !stop) { const k = Math.max(0, h - depart) / 3600; if (k < 1) curseur.value = 50 - 26 * Math.sin(k * 2 * Math.PI); else { curseur.value = 50; touche = true; } } peindre(); armer(); }
+    function armer() { if (arme || v.paused) return; arme = true; v.requestVideoFrameCallback ? v.requestVideoFrameCallback(image) : requestAnimationFrame(image); }
+    function regler() { if (visible && !stop) v.play().then(() => { depart ||= performance.now() + 500; armer(); }, () => { stop = true; regler(); }); else v.pause(); bouton.classList.toggle('arret', stop); bouton.setAttribute('aria-label', stop ? bouton.dataset.lire : bouton.dataset.pause); }
+    curseur.step = .1; curseur.addEventListener('input', () => { touche = true; peindre(); }); bouton.addEventListener('click', () => { stop = !stop; regler(); }); addEventListener('resize', peindre);
+    new IntersectionObserver(([e]) => { visible = e.isIntersecting; regler(); }, { threshold: .3 }).observe(boite); peindre();
+  }
+
   // ---------------- les écrans : le défilement passe de l'un à l'autre ----------------
-  const bloc = $('#ecrans'), vues = $$('.ecrans article'), menu = $('.menu-arc'), arc = $('.arc'), film = $('video'), lecteur = $('.lecteur'); let vue = -1, pas = 0, grand = false, arret = immobile();
+  const bloc = $('#ecrans'), vues = $$('.ecrans article'), menu = $('.menu-arc'), arc = $('.arc'), film = $('video', bloc), lecteur = $('.lecteur', bloc); let vue = -1, pas = 0, grand = false, arret = immobile();
   const boutons = vues.map((v, i) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = v.dataset.nom; const s = svg('svg', { viewBox: '-50 -50 100 100', 'aria-hidden': 'true' }); s.append(svg('path', { d: 'M0-48 6-6 48 0 6 6 0 48-6 6-48 0-6-6Z' })); b.append(s); b.addEventListener('click', () => scrollTo({ top: bloc.offsetTop + i * pas + 2, behavior: immobile() ? 'auto' : 'smooth' })); menu.append(b); return b; });
   function regler() {
-    grand = !S.etroit(); document.body.classList.toggle('grand', grand); const h = innerHeight; pas = Math.round(h * .62); bloc.style.setProperty('--pas', pas + 'px'); if (!grand) { arc.replaceChildren(); return; }
+    grand = !S.etroit(); document.body.classList.toggle('grand', grand); const h = innerHeight; pas = Math.round(h * .62); bloc.style.setProperty('--pas', pas + 'px'); bloc.style.setProperty('--n', vues.length - 1); if (!grand) { arc.replaceChildren(); return; }
     const r = .62 * h, cx = .115 * h + 50 - r, cy = .585 * h, R = r * 1.16, n = boutons.length; arc.replaceChildren(svg('circle', { cx, cy, r: R }));
-    boutons.forEach((b, i) => { const y = cy + (i - (n - 1) / 2) * Math.min(62, .078 * h); b.style.top = y + 'px'; b.style.left = cx + Math.sqrt(R * R - (y - cy) ** 2) + 'px'; });
+    boutons.forEach((b, i) => { const y = cy + (i - (n - 1) / 2) * Math.min(58, .069 * h); b.style.top = y + 'px'; b.style.left = cx + Math.sqrt(R * R - (y - cy) ** 2) + 'px'; });
     for (let i = 0; i < 27; i++) { const a = (27 - i * 54 / 26) * Math.PI / 180; arc.append(svg('line', { x1: cx + Math.cos(a) * r * 1.035, y1: cy - Math.sin(a) * r * 1.035, x2: cx + Math.cos(a) * r * 1.068, y2: cy - Math.sin(a) * r * 1.068 })); } graduer();
   }
   function graduer() { const f = grand ? borner((scrollY - bloc.offsetTop) / (pas * (vues.length - 1)), 0, 1) : 0; $$('line', arc).forEach((l, i) => l.classList.toggle('vu', i <= f * 26 + .01)); }
@@ -67,7 +90,7 @@
   function suivre() {
     if (entree) return; const milieu = scrollY + innerHeight * .52, p = parties.find(x => milieu < x.offsetTop + x.offsetHeight) || parties.at(-1); let pose = p.dataset.pose;
     if (p === bloc) { if (grand) { passer(borner(Math.round((scrollY - bloc.offsetTop) / pas), 0, vues.length - 1)); graduer(); } pose = vues[Math.max(0, vue)].dataset.pose; }
-    montrer(p.id === 'accueil' ? 'chez' : p.id === 'pilote' ? 'pilote' : ''); S.aller(pose); S.defiler(position());
+    montrer(p.id === 'accueil' ? 'chez' : p.id === 'pilote' ? 'pilote' : p.id === 'renaissance' ? 'usure' : ''); S.aller(pose); S.defiler(position());
     if (p.id !== courante) { courante = p.id; for (const [id, a] of liens) id === courante ? a.setAttribute('aria-current', 'true') : a.removeAttribute('aria-current'); }
   }
   let attente = 0; addEventListener('scroll', () => { attente ||= requestAnimationFrame(() => { attente = 0; suivre(); }); }, { passive: true });

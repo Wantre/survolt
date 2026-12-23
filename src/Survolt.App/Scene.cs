@@ -231,7 +231,7 @@ public static class Lieux
     public static Pose Accueil(Palette p, bool pilote, bool nuit) => new(Coin, nuit ? 160 : 128, !pilote ? -.93 : nuit ? -.45 : .20, .35, p, !pilote ? .55 : 1);
     public static readonly Dictionary<string, Pose> Pages = new()
     {
-        ["jeux"] = new(Horizon, 74, -.10, .2, Palette.Cramoisi, 1.1, .4), ["optimisations"] = new(Gauche, -14, .05, .15, Palette.Soufre, .62, .4), ["applications"] = new(Gauche, -34, .12, .5, Palette.Ambre, .72, .4), ["internet"] = new(Gauche, -22, .02, -.2, Palette.Azur, .95, .4),
+        ["systemes"] = new(Gauche, 34, .16, -.05, Palette.Soufre, .7, .4), ["jeux"] = new(Horizon, 74, -.10, .2, Palette.Cramoisi, 1.1, .4), ["optimisations"] = new(Gauche, -14, .05, .15, Palette.Soufre, .62, .4), ["applications"] = new(Gauche, -34, .12, .5, Palette.Ambre, .72, .4), ["internet"] = new(Gauche, -22, .02, -.2, Palette.Azur, .95, .4),
         ["fichiers"] = new(Gauche, 10, -.12, .7, Palette.Soufre, .68, .4), ["sante"] = new(Gauche, -44, -.08, .1, Palette.Ambre, .8, .4), ["gains"] = new(Gauche, -6, .22, -.35, Palette.Glace, .62, .4), ["reglages"] = new(Gauche, 16, -.16, .9, Palette.Glace, .66, .4),
     };
 }

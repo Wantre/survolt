@@ -17,16 +17,20 @@
   const C = {
     coin: (w, h) => etroit(w, h) ? [w * .6, h * 1.13, Math.min(h * .33, w * .78)] : w / h < 1.5 ? [w * .87, h, w * .33] : [w * .79, h, h * .54],
     gauche: (w, h) => etroit(w, h) ? bas(w, h) : [.115 * h + 50 - .62 * h, .585 * h, .62 * h],
-    droite: (w, h) => etroit(w, h) ? bas(w, h) : [w - (.10 * h + 40) + .66 * h, .56 * h, .66 * h],
-    horizon: (w, h) => etroit(w, h) ? bas(w, h) : [w * .5, h * .80 + w * .85, w * .85],
-    loin: (w, h) => etroit(w, h) ? bas(w, h) : [w * .88, h * .24, h * .085],
+    droite: (w, h) => etroit(w, h) ? lueur(w, h) : [w - (.10 * h + 40) + .66 * h, .56 * h, .66 * h],
+    horizon: (w, h) => etroit(w, h) ? lueur(w, h) : [w * .5, h * .80 + w * .85, w * .85],
+    loin: (w, h) => etroit(w, h) ? lueur(w, h) : [w * .88, h * .24, h * .085],
+    face: (w, h) => etroit(w, h) ? lueur(w, h) : [w * .765, h * .55, Math.min(h * .335, w * .205)],
+    seuil: (w, h) => etroit(w, h) ? lueur(w, h) : [w * .5, h * .925 + w * .85, w * .85],
+    liste: (w, h) => etroit(w, h) ? lueur(w, h) : C.gauche(w, h),
     centre: (w, h) => [w * .5, h * .46, Math.min(h * .31, w * .42)],
   };
-  const bas = (w, h) => [w * .5, h * .93 + w * 1.2, w * 1.2];
+  const bas = (w, h) => [w * .5, h * .93 + w * 1.2, w * 1.2], lueur = (w, h) => [w * .5, h * 1.01 + w * 1.2, w * 1.2]; // la lueur seule, sous un long texte
   // cadre, angle du soleil, profondeur du soleil, latitude, force, palette
   const POSES = {
     nuit: ['centre', 100, -.985, .3, .02, 'nuit'], aube: ['centre', 62, -.62, .3, 1.25, 'nuit'],
     accueil: ['coin', 128, .20, .35, 1, 'azur'], jeu: ['coin', 120, .05, .35, 1.05, 'cramoisi'], charge: ['coin', 134, .26, .35, 1, 'ambre'], repos: ['coin', 160, -.45, .35, 1, 'nuit'],
+    use: ['face', 100, -.84, .3, .75, 'nuit'], neuf: ['face', 100, .46, .3, 1.05, 'azur'], mirage: ['seuil', 74, -.32, .2, .8, 'nuit'], systemes: ['liste', 34, .16, -.05, .7, 'soufre'], v_renaissance: ['gauche', -4, -.10, .3, .9, 'azur'], v_systemes: ['gauche', 34, .16, -.05, .7, 'soufre'],
     film: ['gauche', 24, -.30, .3, .9, 'nuit'], v_accueil: ['gauche', -22, .10, .35, .9, 'azur'], v_jeux: ['gauche', 12, .02, .2, .95, 'cramoisi'], v_optimisations: ['gauche', -14, .05, .15, .62, 'soufre'], v_applications: ['gauche', -34, .12, .5, .72, 'ambre'],
     v_internet: ['gauche', -22, .02, -.2, .95, 'azur'], v_fichiers: ['gauche', 10, -.12, .7, .68, 'soufre'], v_sante: ['gauche', -44, -.08, .1, .8, 'ambre'], v_gains: ['gauche', -6, .22, -.35, .62, 'glace'],
     gains: ['gauche', 18, .10, -.35, .62, 'glace'], confiance: ['droite', 196, .02, .5, .7, 'soufre'], installer: ['horizon', 74, -.12, .2, 1.1, 'azur'], questions: ['loin', 128, .1, .3, .9, 'glace'], fin: ['centre', 58, -.55, .3, 1.3, 'nuit'],

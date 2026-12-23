@@ -40,9 +40,9 @@ static class Captures
         }) { IsBackground = true, Priority = ThreadPriority.AboveNormal }; prend.Start();
         lock (Ecritures) Ecritures.Add(ecrit); return () => { fin = true; prend.Join(); };
     }
-    static void Photo(string chemin)
+    static void Photo(string chemin, Window? de = null)
     {
-        var h = new WindowInteropHelper(App.Fenetre).Handle; GetWindowRect(h, out var r); int w = r.D - r.L, t = r.B - r.T; var e = GetDC(IntPtr.Zero); var m = CreateCompatibleDC(e); var b = CreateCompatibleBitmap(e, w, t); var o = SelectObject(m, b); PrintWindow(h, m, 2); SelectObject(m, o);
+        var h = new WindowInteropHelper(de ?? App.Fenetre).Handle; GetWindowRect(h, out var r); int w = r.D - r.L, t = r.B - r.T; var e = GetDC(IntPtr.Zero); var m = CreateCompatibleDC(e); var b = CreateCompatibleBitmap(e, w, t); var o = SelectObject(m, b); PrintWindow(h, m, 2); SelectObject(m, o);
         var s = Imaging.CreateBitmapSourceFromHBitmap(b, IntPtr.Zero, Int32Rect.Empty, BitmapSizeOptions.FromEmptyOptions()); DeleteObject(b); DeleteDC(m); ReleaseDC(IntPtr.Zero, e);
         s.Freeze(); lock (Ecritures) Ecritures.Add(Task.Run(() => { var p = new PngBitmapEncoder(); p.Frames.Add(BitmapFrame.Create(s)); using var f = File.Create(chemin); p.Save(f); }));
     }
@@ -59,7 +59,8 @@ static class Captures
         {
             if (tourne) { var q = p.Split('@'); if (q[0].StartsWith("taper:")) (f.PageActuelle as Fichiers)?.Taper(q[0][6..]); else f.Aller(q[0]); await Task.Delay(q.Length > 1 ? int.Parse(q[1]) : 2400); continue; }
             bool mv = p.StartsWith("film:"); var c = mv ? p[5..] : p; var nom = Path.Combine(dossier, c.Replace(':', '-'));
-            if (c == "dialogue") f.DemanderAdmin(); else if (c == "message") { f.FermerDialogue(); f.Toast("9 réglages appliqués. Redémarre quand tu peux pour tout activer."); f.Toast("Ferme d'abord Comet, puis réessaie.", true); } else if (c.StartsWith("taper:")) (f.PageActuelle as Fichiers)?.Taper(c[6..]); else f.Aller(c); if (mv) await Film(nom, [90, 200, 350, 550, 900]); await Task.Delay(c.StartsWith("sante") && !Exemple.Actif ? 12000 : c.StartsWith("fichiers") ? Exemple.Actif && c.EndsWith("recherche") ? 40000 : 7000 : c.StartsWith("optim") ? 9000 : 3600); Photo(nom + ".png");
+            if (c.StartsWith("installeur") || c == "depart") { var w = new Installeur(c == "depart", c == "installeur:portable") { ShowActivated = false, ShowInTaskbar = false }; DwmSetWindowAttribute(new WindowInteropHelper(w).EnsureHandle(), 13, ref un, 4); w.Show(); await Task.Delay(2600); Photo(nom + ".png", w); w.Close(); continue; }
+            if (c == "dialogue") f.DemanderAdmin(); else if (c == "message") { f.FermerDialogue(); f.Toast("9 réglages appliqués. Redémarre quand tu peux pour tout activer."); f.Toast("Ferme d'abord Comet, puis réessaie.", true); } else if (c.StartsWith("taper:")) (f.PageActuelle as Fichiers)?.Taper(c[6..]); else f.Aller(c); if (mv) await Film(nom, c.EndsWith("lancer") ? [600, 1800, 3000, 4200, 5400] : [90, 200, 350, 550, 900]); await Task.Delay(c.StartsWith("sante") && !Exemple.Actif ? 12000 : c.StartsWith("fichiers") ? Exemple.Actif && c.EndsWith("recherche") ? 40000 : 7000 : c.StartsWith("optim") ? 9000 : 3600); Photo(nom + ".png");
         }
         coupez?.Invoke(); await Task.WhenAll(Ecritures); ((App)Application.Current).Fermer();
     }

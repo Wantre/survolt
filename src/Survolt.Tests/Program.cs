@@ -19,7 +19,8 @@ static class Program
 {
     static int Main(string[] a)
     {
-        if (a.Length > 1 && a[0] == "--charge") { Bench.Hog(int.Parse(a[1])); return 0; }
+        if (Auxiliaires.Lancer(a) is { } code) return code;
+        if (a.Length > 1 && a[0] == "--gros") { var g = new byte[int.Parse(a[1]) << 20]; for (int i = 0; i < g.Length; i += 4096) g[i] = (byte)(i >> 12); Console.WriteLine("pret"); Console.ReadLine(); bool bon = true; for (int i = 0; i < g.Length; i += 4096) bon &= g[i] == (byte)(i >> 12); Console.WriteLine(bon ? "intact" : "abime"); Console.ReadLine(); return 0; }
         if (a.Length > 0 && a[0] == "--dors") { Thread.Sleep(60000); return 0; }
         if (a.Length > 1 && a[0] == "--index") { var ix = new FileIndex(); var sw0 = Stopwatch.StartNew(); ix.Build(new Direct(m => Console.WriteLine($"{sw0.Elapsed.TotalSeconds:0} s  {m}")), roots: [a[1]]); Console.WriteLine($"{ix.Count} en {ix.BuildTime}"); return 0; }
         Console.OutputEncoding = System.Text.Encoding.UTF8;

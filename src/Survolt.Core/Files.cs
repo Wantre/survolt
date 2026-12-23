@@ -125,7 +125,7 @@ public static class Cleaner
     }
 
     /// <summary>Vide un dossier sans le supprimer. Un lien est laissé en place, jamais traversé.</summary>
-    public static CleanResult CleanDir(string root, TimeSpan age)
+    public static CleanResult CleanDir(string root, TimeSpan age, CancellationToken ct = default)
     {
         long freed = 0; int n = 0, skip = 0;
         if (!Directory.Exists(root) || DiskScan.IsLink(root)) return new(0, 0, 0);
@@ -135,6 +135,7 @@ public static class Cleaner
             FileSystemInfo[] items; try { items = dir.GetFileSystemInfos(); } catch { return; }
             foreach (var e in items)
             {
+                if (ct.IsCancellationRequested) return;
                 if ((e.Attributes & FileAttributes.ReparsePoint) != 0) { skip++; continue; }
                 if (e is DirectoryInfo sub) { Walk(sub, false); continue; }
                 var f = (FileInfo)e;

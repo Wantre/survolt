@@ -17,19 +17,38 @@ public sealed class App : Application
     [STAThread]
     public static int Main(string[] a)
     {
-        if (a.Length > 1 && a[0] == "--charge") { Bench.Hog(int.Parse(a[1])); return 0; }
+        if (Auxiliaires.Lancer(a) is { } code) return code;
+        if (a.Contains("--verifier")) return Verifier(); if (a.Contains("--installer") || a.Contains("--desinstaller")) return Installer(a);
         if (a.Length > 1 && a[0] == "--attendre") try { Process.GetProcessById(int.Parse(a[1])).WaitForExit(8000); } catch { }
         bool icone = a.Length > 1 && a[0] == "--icone"; Capture = a.Contains("--capture"); Essai = a.Contains("--essai"); bool reduit = a.Contains("--reduit");
         if (Capture) { Store.Dir = Path.Combine(Path.GetTempPath(), "survolt-capture"); int x = Array.IndexOf(a, "exemple"); if (x >= 0 && x + 1 < a.Length) { Exemple.Actif = true; Exemple.Preparer(Path.GetFullPath(a[x + 1])); } }
+        bool simple = !Capture && !icone && !Essai && !a.Contains("--attendre") && !a.Contains("--apres-maj") && !a.Contains("--sans-admin");
+        // Première ouverture d'une copie toute neuve : on propose de l'installer. Une copie déjà utilisée reste portable.
+        if (simple && !reduit && !a.Contains("--sans-installer") && !Installation.Installe && !Directory.Exists(Path.Combine(Installation.Ici, "Survolt-donnees"))) return Fenetrer(new Lazy<Window>(() => new Installeur(false, true)));
         if (!Capture && !icone && !Unique()) return 0;
+        // Installé : la tâche de Windows l'ouvre avec tous ses droits, sans question à chaque fois
+        if (simple && !reduit && !Native.IsAdmin && Installation.Protege && Installation.Installe) { File.WriteAllText(Store.PathOf("ouvrir"), ""); Installeur.AllowSetForegroundWindow(-1); _mutex?.Dispose(); _mutex = null; if (Installation.Ouvrir(Environment.ProcessPath!)) return 0; Unique(); }
         // Les droits administrateur débloquent les réglages système. Un refus n'empêche pas d'utiliser l'appli.
         if (!Capture && !icone && !reduit && !Native.IsAdmin && !Essai && !a.Contains("--sans-admin") && Elever("")) return 0;
-        // Version remplacée pendant qu'elle tournait : elle n'est plus utilisée, on l'efface
-        if (!Capture && !icone) try { File.Delete(Path.Combine(AppContext.BaseDirectory, "Survolt.ancien.exe")); } catch { }
-        var app = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown };
-        app.Resources.MergedDictionaries.Add(new() { Source = new("pack://application:,,,/Survolt;component/Theme.xaml") });
+        if (!Capture) { var o = Store.PathOf("ouvrir"); if (File.Exists(o)) { if (DateTime.Now - File.GetLastWriteTime(o) < TimeSpan.FromSeconds(60)) reduit = false; try { File.Delete(o); } catch { } } }
+        var app = Creer();
         if (icone) { File.WriteAllBytes(a[1], Marque.Ico()); return 0; }
         app.Startup += async (_, _) => await app.Demarrer(reduit, a); return app.Run();
+    }
+
+    static App Creer() { var app = new App { ShutdownMode = ShutdownMode.OnExplicitShutdown }; app.Resources.MergedDictionaries.Add(new() { Source = new("pack://application:,,,/Survolt;component/Theme.xaml") }); return app; }
+    static int Fenetrer(Lazy<Window> w) { var app = Creer(); app.ShutdownMode = ShutdownMode.OnLastWindowClose; app.DispatcherUnhandledException += (_, e) => { Log.Write("Installeur : " + e.Exception); e.Handled = true; }; return app.Run(w.Value); }
+    /// <summary>Appelé par la version en place avant de se laisser remplacer : tout se charge, rien n'est touché.</summary>
+    static int Verifier() { try { Store.Dir = Path.Combine(Path.GetTempPath(), "survolt-verifier"); Creer(); using var g = new Graphique(); return Catalogue.Tous.Count > 10 && Systemes.Fiches.Length > 10 ? 0 : 3; } catch (Exception e) { Log.Write("Vérification : " + e); return 2; } }
+    static int Installer(string[] a)
+    {
+        bool retirer = a.Contains("--desinstaller"); if (!a.Contains("--silencieux")) return Fenetrer(new Lazy<Window>(() => new Installeur(retirer, false)));
+        try
+        {
+            if (retirer) { Installeur.Retirer(!a.Contains("--garder-reglages"), a.Contains("--effacer-donnees")); if (a.Contains("--montrer")) MessageBox.Show("Survolt est désinstallé.", "Survolt"); return 0; }
+            var c = Choix.Lire(a); Store.Dir = c.Donnees; try { Installation.Poser(c, Environment.ProcessPath!); } catch (Exception e) { File.WriteAllText(Path.Combine(c.Donnees, "installation.txt"), e.Message); throw; } if (a.Contains("--ouvrir")) Installeur.Ouvrir(c); return 0;
+        }
+        catch (Exception e) { Log.Write((retirer ? "Désinstallation : " : "Installation : ") + e); return 1; }
     }
 
     static bool Unique()
@@ -66,10 +85,12 @@ public sealed class App : Application
             var pret = _charge.ContinueWith(t => Moteur = t.Result, TaskScheduler.FromCurrentSynchronizationContext());
             Fenetre = new MainWindow(); MainWindow = Fenetre;
             if (Capture) { await Captures.Tout(pret, a.Skip(Array.IndexOf(a, "--capture") + 1).ToArray()); return; }
-            int i = Array.IndexOf(a, "--page"); var page = i >= 0 && i + 1 < a.Length ? a[i + 1] : "accueil";
+            int i = Array.IndexOf(a, "--page"); var page = i >= 0 && i + 1 < a.Length ? a[i + 1] : "accueil"; if (regl.PremierDiagnostic && !reduit && i < 0) { page = "sante:depart"; generique = regl.Lancement && regl.SceneAnimee && SystemParameters.ClientAreaAnimation; }
             if (reduit) { await Fenetre.Entrer(pret, false, page); Alleger(); }
             else { if (Essai) { Fenetre.ShowActivated = false; Fenetre.ShowInTaskbar = false; } Fenetre.Voiler(); Fenetre.Show(); if (!Essai) Fenetre.Activate(); await Fenetre.Entrer(pret, generique, page); }
-            Brancher();
+            Brancher(); if (Capture) return; int k = Array.IndexOf(a, "--apres-maj"); if (k >= 0) { try { using var ev = EventWaitHandle.OpenExisting(Nom("Pret")); ev.Set(); } catch { } var avant = k + 1 < a.Length ? a[k + 1] : ""; Moteur.Majs.Noter(avant); var m = $"Survolt {Installation.Dire(Installation.Actuelle)} est en place."; Moteur.Say(m, "\uE777"); if (reduit) Annoncer("Survolt est à jour", m); else Fenetre.Toast(m); }
+            else if (a.Contains("--maj-ratee")) Moteur.Say("La nouvelle version ne démarrait pas : l'ancienne a repris sa place", "\uE7BA");
+            _ = Task.Run(async () => { for (int n = 0; n < 6; n++) { await Task.Delay(20000); if (Installation.Balayer(Installation.Ici)) return; } });
         }
         catch (Exception e) { Log.Write("Démarrage : " + e); MessageBox.Show("Survolt n'a pas pu démarrer.\n\n" + (e.InnerException ?? e).Message + "\n\nLe détail est dans Survolt-donnees\\survolt.log.", "Survolt"); Shutdown(1); }
     }
@@ -104,6 +125,7 @@ public sealed class App : Application
     DateTime _cache = DateTime.MaxValue; bool _vide;
     void Veiller()
     {
+        if (Moteur.Majs.Prete && MisesAJour.Moment(Moteur.Plan.Game != null, Moteur.Antenne.Pids.Count > 0, Moteur.Travaille, Fenetre.IsVisible && Fenetre.WindowState != WindowState.Minimized, Native.IdleSeconds())) { MettreAJour(); return; }
         bool vu = Fenetre.IsVisible && Fenetre.WindowState != WindowState.Minimized; Moteur.Discret = !vu && !_mini!.IsVisible;
         if (vu) { _cache = DateTime.MaxValue; _vide = false; return; }
         if (_cache == DateTime.MaxValue) _cache = DateTime.Now;
@@ -118,9 +140,22 @@ public sealed class App : Application
     /// <summary>En fond, Survolt rend sa propre mémoire : un booster ne doit rien coûter.</summary>
     public static void Alleger() => Task.Delay(1500).ContinueWith(_ => { GC.Collect(2, GCCollectionMode.Aggressive, true, true); Native.EmptyWorkingSet(Native.GetCurrentProcess()); });
 
-    public void Fermer()
+    void Ranger() { _closing = true; _tray?.Dispose(); _mini?.Close(); Fenetre.Hide(); Moteur?.Dispose(); }
+    public void Fermer() { if (_closing) return; Ranger(); Shutdown(); }
+
+    /// <summary>
+    /// Met la nouvelle version à la place de celle-ci, la lance, puis attend qu'elle dise « prête ». Si elle se tait ou s'arrête,
+    /// l'ancienne reprend sa place : une mauvaise mise à jour ne laisse jamais le PC sans Survolt.
+    /// </summary>
+    public void MettreAJour()
     {
-        if (_closing) return; _closing = true;
-        _tray?.Dispose(); _mini?.Close(); Fenetre.Hide(); Moteur?.Dispose(); Shutdown();
+        if (_closing || Moteur.Majs.Trouvee is not { } p) return; var ici = Installation.Ici; var exe = Path.Combine(ici, Installation.Exe); var avant = Installation.Dire(Installation.Actuelle); bool vu = Fenetre.IsVisible && Fenetre.WindowState != WindowState.Minimized;
+        if (!Path.GetFileName(Environment.ProcessPath!).Equals(Installation.Exe, StringComparison.OrdinalIgnoreCase)) { Moteur.Majs.Ecarter(p.V); return; } try { Installation.Echanger(ici); } catch (Exception e) { Log.Write("Mise en place : " + e); Moteur.Majs.Ecarter(p.V); Fenetre.Toast("La mise à jour n'a pas pu se mettre en place : " + e.Message, true); return; }
+        var majs = Moteur.Majs; var suite = (vu ? "" : " --reduit") + (Essai ? " --essai" : ""); Ranger(); _mutex?.Dispose(); _mutex = null;
+        Task.Run(() =>
+        {
+            bool bon = false; Process? q = null; using var ev = new EventWaitHandle(false, EventResetMode.ManualReset, Nom("Pret")); try { q = Process.Start(new ProcessStartInfo(exe, $"--apres-maj {avant}" + suite) { UseShellExecute = false, WorkingDirectory = ici }); for (int i = 0; i < 240 && !bon && q is { HasExited: false }; i++) bon = ev.WaitOne(500); } catch (Exception e) { Log.Write("Nouvelle version : " + e.Message); }
+            if (bon) return; Log.Write($"Survolt {p.V} n'a pas répondu, retour à {avant}"); try { if (q is { HasExited: false }) { q.Kill(true); q.WaitForExit(5000); } } catch { } try { Installation.Revenir(ici); majs.Ecarter(p.V); Process.Start(new ProcessStartInfo(exe, "--maj-ratee" + suite) { UseShellExecute = false, WorkingDirectory = ici }); } catch (Exception e) { Log.Write("Retour impossible : " + e); }
+        }).ContinueWith(_ => Dispatcher.BeginInvoke(() => Shutdown()));
     }
 }

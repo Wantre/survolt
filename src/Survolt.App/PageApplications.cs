@@ -47,7 +47,7 @@ public sealed class Applications : Planche
             (x.Etat.Text, var c) = g.Rule switch
             {
                 AppRule.NePasToucher => ("Laissé tranquille", "Brume"), AppRule.ToujoursRapide => ("Toujours prioritaire", "Glace"), AppRule.ToujoursCalmer => ("Toujours en retrait", "Brume"),
-                _ => g.Lane switch { Lane.Calme => ("En retrait", "Brume"), Lane.Freine => ("Freiné", "Accent"), Lane.Rapide => ("Prioritaire", "Glace"), _ => (g.Vital ? "Protégé" : "", "Sourd") },
+                _ => g.Lane switch { Lane.Calme => ("En retrait", "Brume"), Lane.Soute => ("Après le jeu", "Brume"), Lane.Freine => ("Freiné", "Accent"), Lane.Rapide => ("Prioritaire", "Glace"), _ => (g.Vital ? "Protégé" : "", "Sourd") },
             };
             x.Etat.Foreground = B(c); garde.Add(x);
         }

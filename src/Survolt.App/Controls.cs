@@ -146,11 +146,11 @@ public sealed class Force : FrameworkElement
 public sealed class AvantApres : FrameworkElement
 {
     static readonly DependencyProperty TProperty = DependencyProperty.Register("T", typeof(double), typeof(AvantApres), new FrameworkPropertyMetadata(1.0, FrameworkPropertyMetadataOptions.AffectsRender)); readonly double _a, _b;
-    public AvantApres(double avant, double apres) { _a = avant; _b = apres; Height = 26; Loaded += (_, _) => { if (!Scene.Immobile) BeginAnimation(TProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(900)) { EasingFunction = new QuinticEase { EasingMode = EasingMode.EaseOut } }); }; }
+    readonly string _fond, _forme; public AvantApres(double avant, double apres, bool encre = true) { (_fond, _forme) = encre ? ("Sourd", "Encre") : ("Sourd", "Glace"); _a = avant; _b = apres; Height = 26; Loaded += (_, _) => { if (!Scene.Immobile) BeginAnimation(TProperty, new DoubleAnimation(0, 1, TimeSpan.FromMilliseconds(900)) { EasingFunction = new QuinticEase { EasingMode = EasingMode.EaseOut } }); }; }
     protected override void OnRender(DrawingContext d)
     {
         double max = Math.Max(Math.Max(_a, _b), 1e-9), w = ActualWidth, t = (double)GetValue(TProperty);
-        d.DrawRectangle(Ui.B("Sourd"), null, new(0, 1, Math.Max(3, w * _a / max * t), 9)); d.DrawRectangle(Ui.B("Encre"), null, new(0, 14, Math.Max(3, w * _b / max * t), 11));
+        d.DrawRectangle(Ui.B(_fond), null, new(0, 1, Math.Max(3, w * _a / max * t), 9)); d.DrawRectangle(Ui.B(_forme), null, new(0, 14, Math.Max(3, w * _b / max * t), 11));
     }
 }
 

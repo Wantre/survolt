@@ -25,6 +25,7 @@ public static class Health
         var l = new List<HealthIssue>();
         void Try(string step, Action a) { p?.Report(step); try { a(); } catch (Exception e) { Log.Write($"Diagnostic « {step} » : {e.Message}"); } }
 
+        Try("Usure de la session", () => Session(l, procs));
         Try("Espace disque", () => Space(l));
         Try("État des disques", () => Disks(l));
         Try("Plantages récents", () => Crashes(l));
@@ -35,6 +36,16 @@ public static class Health
         Try("Démarrage", () => Boot(l, procs));
         Try("Protection du noyau", () => Kernel(l));
         return l.OrderByDescending(i => i.Gravite).ToList();
+    }
+
+    /// <summary>Ce qui s'abîme quand un PC reste allumé longtemps, et que Renaissance remet à neuf.</summary>
+    static void Session(List<HealthIssue> l, ProcessTable procs)
+    {
+        int perdus = Dictionnaire.PerdusBureau(); if (perdus > 0) l.Add(new() { Id = "dictionnaire", Gravite = Gravite.Attention, Titre = "L'explorateur ne sait plus lire certaines informations", Explication = "Le dictionnaire que Windows partage entre tous les programmes est abîmé en mémoire. L'espace libre des disques disparaît de « Ce PC », et les fichiers récents ne remontent plus en haut des téléchargements. Tes fichiers vont bien.", Solution = "Renaissance refait le dictionnaire sans redémarrer.", Bouton = "Ouvrir Renaissance", Action = "page:renaissance" });
+        else l.Add(Ok("dictionnaire", "Dictionnaire de l'explorateur intact", "Espace libre, dates et tailles se lisent bien."));
+        var m = Memoire.Lire(); if (m.PartEngagee > 88) l.Add(new() { Id = "limite", Gravite = m.PartEngagee > 95 ? Gravite.Grave : Gravite.Attention, Titre = "Windows va bientôt refuser de la mémoire", Explication = $"Les programmes en ont réservé {Fmt.Bytes(m.Engagee)} sur {Fmt.Bytes(m.Limite)} possibles, même si la mémoire elle-même n'est pas pleine. Au bout, les applis se ferment toutes seules.", Solution = "Digue repousse cette limite à chaud.", Bouton = "Ouvrir Renaissance", Action = "page:renaissance" });
+        else l.Add(Ok("limite", "Marge de mémoire suffisante", $"{Fmt.Bytes(m.Marge)} avant la limite de Windows."));
+        foreach (var p in procs.Current.Values.Where(p => p.Pid > 4 && p.Poignees > 50_000).OrderByDescending(p => p.Poignees).Take(3)) { var s = Spectres.Services().GetValueOrDefault(p.Pid); var nom = s.Item2 ?? AppList.NiceName(p.Name, ""); l.Add(new() { Id = "fuite:" + p.Name, Gravite = Gravite.Attention, Titre = $"{nom} ne referme rien derrière lui", Explication = $"Il garde {p.Poignees:N0} poignées ouvertes, là où un programme normal en a moins de 5 000. Windows doit toutes les garder en mémoire.", Solution = "Le relancer suffit à tout rendre. S'il recommence chaque jour, cherche une mise à jour.", Bouton = "Ouvrir Systèmes", Action = "page:systemes:memoire" }); }
     }
 
     static void Space(List<HealthIssue> l)
@@ -77,12 +88,12 @@ public static class Health
         else if (!bad) l.Add(Ok("disques", "Disques en bonne santé", "Aucune erreur en 14 jours."));
     }
 
-    static List<(DateTime when, string msg, IList<EventProperty> props)> Events(string log, string filter, int days, int max = 400)
+    internal static List<(DateTime when, string msg, IList<EventProperty> props)> Events(string log, string filter, int days, int max = 400, bool texte = true)
     {
         var res = new List<(DateTime, string, IList<EventProperty>)>();
         var q = new EventLogQuery(log, PathType.LogName, $"*[System[{filter} and TimeCreated[timediff(@SystemTime) <= {days * 86400000L}]]]") { ReverseDirection = true };
         using var r = new EventLogReader(q);
-        while (res.Count < max && r.ReadEvent() is { } e) using (e) { string m = ""; if (res.Count < 60) try { m = e.FormatDescription() ?? ""; } catch { } res.Add((e.TimeCreated ?? DateTime.MinValue, m, e.Properties)); }
+        while (res.Count < max && r.ReadEvent() is { } e) using (e) { string m = ""; if (texte && res.Count < 60) try { m = e.FormatDescription() ?? ""; } catch { } res.Add((e.TimeCreated ?? DateTime.MinValue, m, e.Properties)); }
         return res;
     }
 
@@ -100,7 +111,7 @@ public static class Health
                 Solution = gpu ? "Mets à jour le pilote NVIDIA avec l'option « Nouvelle installation »." : "Mets-la à jour ou réinstalle-la. Pour un jeu Steam : Propriétés, Fichiers installés, Vérifier l'intégrité.",
             });
         }
-        var tdr = Events("System", "(Provider[@Name='Display'] and EventID=4101) or (Provider[@Name='nvlddmkm'] and (EventID=153 or EventID=13 or EventID=14))", 14);
+        var tdr = Events("System", "(Provider[@Name='Display'] and EventID=4101) or (Provider[@Name='nvlddmkm'] and (EventID=153 or EventID=13 or EventID=14))", 14).Where(e => BoiteNoire.Relance(e.props)).ToList();
         if (tdr.Count > 0) l.Add(new() { Id = "gpu:reset", Gravite = tdr.Count > 3 ? Gravite.Grave : Gravite.Attention, Titre = $"Le pilote graphique a redémarré {tdr.Count} fois", Explication = "C'est l'écran noir de quelques secondes ou le jeu qui se ferme. Causes courantes : overclock, pilote abîmé, alimentation trop juste.", Solution = "Enlève tout overclock de la carte, puis réinstalle le pilote proprement.", Bouton = "Page des pilotes NVIDIA", Action = "https://www.nvidia.com/fr-fr/drivers/" });
         var whea = Events("System", "Provider[@Name='Microsoft-Windows-WHEA-Logger'] and (Level=1 or Level=2 or Level=3)", 14);
         if (whea.Count > 0) l.Add(new() { Id = "whea", Gravite = Gravite.Grave, Titre = $"{Fmt.Plural(whea.Count, "erreur matérielle", "erreurs matérielles")} du processeur ou de la mémoire", Explication = "Windows a corrigé des erreurs électriques. Sur un Ryzen, la RAM réglée trop haut ou un overclock en est la cause habituelle.", Solution = "Remets les réglages d'usine du BIOS (garde seulement XMP), puis teste la mémoire.", Bouton = "Tester la mémoire", Action = "run:mdsched.exe" });

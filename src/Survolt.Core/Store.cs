@@ -4,7 +4,7 @@ using System.Text.Json.Serialization;
 
 namespace Survolt.Core;
 
-/// <summary>Dossier de données portable, à côté de l'exe.</summary>
+/// <summary>Dossier de données : à côté de l'exe pour la version portable, dans le profil quand Survolt est installé.</summary>
 public static class Store
 {
     static readonly JsonSerializerOptions Opt = new()
@@ -25,6 +25,7 @@ public static class Store
             var local = Path.Combine(exe, "Survolt-donnees");
             try
             {
+                if (File.Exists(Path.Combine(exe, Installation.FicheNom))) throw new IOException("version installée");
                 Directory.CreateDirectory(local);
                 var probe = Path.Combine(local, ".ecriture");
                 File.WriteAllText(probe, ""); File.Delete(probe);
